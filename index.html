@@ -407,9 +407,14 @@ function render(t){
     g.fillStyle='#fff';g.font=`20px ${PX}`;g.fillText(TL.outro.text.slice(0,n),W/2,134,680);
   }
   const P=TL.panels,n=P.length,landscape=W>H;
-  const top=landscape?90:200,usable=landscape?H-160:960,ph=Math.floor((usable-(n-1)*4)/n),sc=Math.min(1.7,ph/320);
-  P.forEach((p,i)=>{
-    const y0=top+i*(ph+4),sky=clamp(val(p.sky,t,true),0,1);
+  // Panels are sequential scenes, not three unrelated strips shown at once.
+  // Each panel uses its own local timeline from 0 to sceneDuration.
+  const sceneDuration=(TL.duration||13)/n;
+  const sceneIndex=Math.min(n-1,Math.floor(Math.max(0,t)/sceneDuration));
+  const p=P[sceneIndex],sceneTime=Math.max(0,Math.min(sceneDuration,t-sceneIndex*sceneDuration));
+  const top=landscape?90:170,ph=H-top-(landscape?70:90),sc=Math.min(1.35,ph/520);
+  {
+    const i=sceneIndex,t=sceneTime,y0=top,sky=clamp(val(p.sky,t,true),0,1);
     room(y0,ph,sky,sc);
     const c=charAt(p.chars,t),spd=Math.abs(c.dx),mv=clamp(spd*8,0,1);
     if(mv>.05)dirs[i]=c.dx<0?-1:1;
@@ -456,7 +461,7 @@ function render(t){
       if(v>0){g.shadowColor='#ff4a4a';g.shadowBlur=pulse}
       g.fillText(String(v),204,y0+50);g.restore();
     }
-  });
+  }
   // grain
   g.save();g.globalAlpha=.07;g.globalCompositeOperation='overlay';g.translate(Math.random()*128|0,Math.random()*128|0);
   g.fillStyle=pat;g.fillRect(-128,-128,W+256,H+256);g.restore();
@@ -482,17 +487,46 @@ $('play').onclick=()=>{if(load()){say('Playing…');play()}};
 $('apply').onclick=()=>{if(load()){render(0);say('Applied.')}};
 $('rec').onclick=()=>{
   if(!load())return;
-  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
-  const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-  if(!mt){say('Recording is not supported in this browser. Try Chrome.');return}
-  chunks=[];rec=new MediaRecorder(cv.captureStream(60),{mimeType:mt,videoBitsPerSecond:8e6});
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=()=>{
-    const ext=mt.includes('mp4')?'mp4':'webm',a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob(chunks,{type:mt}));a.download='story.'+ext;a.click();
-    say('Saved story.'+ext+(ext==='webm'?' (convert to MP4 with CapCut or HandBrake)':''));
-  };
-  rec.start();say('Recording… keep this tab open.');play(()=>setTimeout(()=>rec.stop(),300));
+  if(!cv.captureStream||!window.MediaRecorder){
+    say('Recording is unavailable in this browser. Open Prompt2D Studio in the latest Chrome browser.');
+    return;
+  }
+  const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4;codecs=avc1','video/mp4'];
+  const mt=types.find(type=>{try{return MediaRecorder.isTypeSupported(type)}catch{return false}});
+  if(!mt){say('This browser cannot encode a supported video format. Try the latest Chrome.');return}
+  try{
+    chunks=[];
+    const stream=cv.captureStream(30);
+    rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:5e6});
+    rec.onerror=e=>{
+      cancelAnimationFrame(raf);
+      say('Recording failed: '+(e.error&&e.error.message||'the browser recorder stopped unexpectedly')+'. Try Chrome and keep this tab open.');
+    };
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{
+      stream.getTracks().forEach(track=>track.stop());
+      const blob=new Blob(chunks,{type:mt});
+      if(!blob.size){say('Recording finished but the browser produced an empty video. Try Chrome and record again.');return}
+      const ext=mt.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='prompt2d-story.'+ext;document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      say('Video created · '+(blob.size/1024/1024).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads.');
+      $('rec').disabled=false;$('rec').textContent='● Record video';
+    };
+    rec.start(1000);
+    $('rec').disabled=true;$('rec').textContent='Recording…';
+    say('Recording video · Please keep this tab open until it finishes.');
+    play(()=>{
+      if(rec&&rec.state==='recording'){
+        say('Finalizing video…');
+        try{rec.requestData()}catch{}
+        setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop()},500);
+      }
+    });
+  }catch(error){
+    say('Could not start recording: '+(error.message||'browser recording error')+'. Try the latest Chrome.');
+    $('rec').disabled=false;$('rec').textContent='● Record video';
+  }
 };
 $('gen').onclick=async()=>{
   const prompt=$('prompt').value.trim();if(!prompt){say('Type a story idea first.');$('prompt').focus();return}
