@@ -90,12 +90,15 @@ function limbPoints(x,y,a,b,l1,l2){
   const ex=x+Math.sin(a*D)*l1,ey=y+Math.cos(a*D)*l1;
   return{elbow:{x:ex,y:ey},wrist:{x:ex+Math.sin((a+b)*D)*l2,y:ey+Math.cos((a+b)*D)*l2}};
 }
-function solveArmTarget(sx,sy,tx,ty,bend=1){
-  const l1=30,l2=28,dx=tx-sx,dy=ty-sy,raw=Math.hypot(dx,dy)||1;
+function solveTwoBone(sx,sy,tx,ty,l1,l2,bend=1){
+  const dx=tx-sx,dy=ty-sy,raw=Math.hypot(dx,dy)||1;
   const d=clamp(raw,Math.abs(l1-l2)+.1,l1+l2-.1),ux=dx/raw,uy=dy/raw;
   const along=(l1*l1-l2*l2+d*d)/(2*d),height=Math.sqrt(Math.max(0,l1*l1-along*along));
   const ex=sx+ux*along-uy*height*bend,ey=sy+uy*along+ux*height*bend;
   return{elbow:{x:ex,y:ey},wrist:{x:sx+ux*d,y:sy+uy*d}};
+}
+function solveArmTarget(sx,sy,tx,ty,bend=1){
+  return solveTwoBone(sx,sy,tx,ty,30,28,bend);
 }
 function drawArm(sx,sy,a,b,w,col,target,bend){
   const pts=target?solveArmTarget(sx,sy,target.x,target.y,bend):limbPoints(sx,sy,a,b,30,28);
@@ -106,15 +109,16 @@ function drawArm(sx,sy,a,b,w,col,target,bend){
   g.fillStyle='#e8c5a7';g.beginPath();g.ellipse(pts.wrist.x,pts.wrist.y+2,5,7,0,0,7);g.fill();
   return pts.wrist;
 }
-function groundedLeg(hipX,hipY,footX,footY,bend,col){
-  const dx=footX-hipX,dy=footY-hipY,d=Math.max(1,Math.hypot(dx,dy));
-  const l1=44,l2=44,reach=clamp(d,2,87),along=(l1*l1-l2*l2+reach*reach)/(2*reach);
-  const perp=Math.sqrt(Math.max(0,l1*l1-along*along)),ux=dx/d,uy=dy/d;
-  const kx=hipX+ux*along-uy*perp*bend,ky=hipY+uy*along+ux*perp*bend;
-  g.strokeStyle=col;g.lineWidth=15;g.lineCap='round';g.beginPath();g.moveTo(hipX,hipY);g.lineTo(kx,ky);g.lineTo(footX,footY);g.stroke();
-  g.fillStyle=col;g.beginPath();g.roundRect(footX-10,footY-4,22,8,4);g.fill();
-}
-function person(x,fy,P,mv,ph,dir,sc){
+function groundedLeg(hipX,hipY,footX,footY,bend,col,lift=0){
+  const targetY=footY-lift,pts=solveTwoBone(hipX,hipY,footX,targetY,44,44,bend);
+  const knee=pts.elbow,ankle=pts.wrist;
+  g.strokeStyle=col;g.lineWidth=15;g.lineCap='round';g.lineJoin='round';
+  g.beginPath();g.moveTo(hipX,hipY);g.lineTo(knee.x,knee.y);g.lineTo(ankle.x,ankle.y);g.stroke();
+  g.fillStyle=col;g.beginPath();g.arc(knee.x,knee.y,5.2,0,7);g.fill();
+  g.beginPath();g.arc(ankle.x,ankle.y,4.1,0,7);g.fill();
+  g.fillStyle=col;g.beginPath();g.roundRect(ankle.x-10,ankle.y-2,22,8,4);g.fill();
+  g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1.5;g.beginPath();g.moveTo(ankle.x-5,ankle.y+2);g.lineTo(ankle.x+7,ankle.y+2);g.stroke();
+}function person(x,fy,P,mv,ph,dir,sc){
   g.save();g.translate(x,fy);g.scale(dir*sc,sc);
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,0,28,6,0,0,7);g.fill();
   g.lineCap='round';g.lineJoin='round';
@@ -124,8 +128,10 @@ function person(x,fy,P,mv,ph,dir,sc){
   const walk=moving*(P.hip<-70?1:0);
   // Two-link leg solving keeps both shoes on the ground line instead of drifting vertically.
   const step=12+stride*10*moving;
-  groundedLeg(0,hip,-step,-2,-1,'#9aa1b4');
-  groundedLeg(0,hip,step,-2,1,'#f1f3f8');
+  const liftA=Math.max(0,Math.cos(ph*1.8))*9*moving;
+  const liftB=Math.max(0,-Math.cos(ph*1.8))*9*moving;
+  groundedLeg(0,hip,-step,-2,-1,'#9aa1b4',liftA);
+  groundedLeg(0,hip,step,-2,1,'#f1f3f8',liftB);
   const sx=Math.sin(L)*48,sy=hip-Math.cos(L)*48,tx=Math.sin(L)*58,ty=hip-Math.cos(L)*58;
   drawArm(sx,sy,P.a2-sw*.55,P.b2,12,'#9aa1b4',null,-1);      // back arm
   g.strokeStyle='#6a4a3c';g.lineWidth=22;g.beginPath();g.moveTo(0,hip);g.lineTo(tx,ty);g.stroke(); // vest
