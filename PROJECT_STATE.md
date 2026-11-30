@@ -2,13 +2,13 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (interaction validation hardening)  
+**Last updated:** 2026-11-30 (single-pass Gemini interaction repair)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commits:** `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849` (interaction validation hardening); push/pull body mechanics: `239a88bb7a0eecddc2e08513119f257941e80da2`; leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
+**Latest application-code commits:** `f98b90400c3ea1de93c88145858bcd0058ff4e2a` (single-pass Gemini interaction repair); interaction validation: `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849`; push/pull body mechanics: `239a88bb7a0eecddc2e08513119f257941e80da2`; leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
-**Latest verified application deployment:** `dpl_EUvpWhtpN7SJHRJ3d2awzusWG2fZ` for API commit `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849` is confirmed READY and carries the production alias `https://prompt2d-studio.vercel.app`. It includes the preceding leg-rig and push/pull commits. The latest documentation-only commit `46c64e183ce6589bf08e527d6fa30f95e6fabce7` has a separate deployment still building at last check.
+**Latest verified application deployment:** `dpl_EUvpWhtpN7SJHRJ3d2awzusWG2fZ` for API commit `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849` is confirmed READY and carries the production alias `https://prompt2d-studio.vercel.app`. It includes the preceding leg-rig and push/pull commits. The latest documentation-only commit `d661389a67d0f0628d9f53eeb8ff1b2bf1e3172e` and new repair-pass code are awaiting deployment verification.
 
 ## 1. Product vision
 
@@ -151,6 +151,14 @@ The same commit:
 - `dpl_EUvpWhtpN7SJHRJ3d2awzusWG2fZ` (interaction validation API) READY; production alias confirmed.
 - The newer documentation-only deployment was still BUILDING at the last check.
 
+**Single-pass Gemini interaction repair (new):**
+- If a generated timeline fails the interaction validator, the backend now sends the full previous timeline and exact validation errors back to the same Gemini model for one targeted repair attempt.
+- The repair instruction preserves the user's story and event order and asks the model to fix only the invalid interaction data.
+- The repaired timeline is parsed and validated again. If it still fails, generation returns a clear error instead of silently accepting invalid animation data.
+- This is not yet a complete semantic story-coverage checker; omitted story actions that are syntactically valid still need a separate coverage system.
+- API commit: `f98b90400c3ea1de93c88145858bcd0058ff4e2a`.
+- Not yet tested with deliberately malformed Gemini output.
+
 **Interaction validation hardening (new):**
 - Added a strict numeric-value helper so `null`, `undefined` and empty strings cannot masquerade as valid zero-valued interaction timestamps, attachment/release coordinates or prop keyframes.
 - This closes a validation edge case where `Number(null)` and `Number("")` evaluate to zero.
@@ -194,7 +202,7 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 
 ## 8. Exact next step
 
-**Add automated interaction validation tests and a Gemini timeline coverage/repair pass; then verify arm, leg and push/pull mechanics in a generated story.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
+**Add semantic story-action coverage checks and automated validation tests; then verify the repair pass and humanoid rigs with real generated stories.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
 
 ## 9. Handoff rules for every future session
 
