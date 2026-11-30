@@ -1,5 +1,5 @@
 const SYSTEM = `You are a story director for a minimalist 2D animation engine.
-Return one valid JSON object only. No markdown fences.
+Return one valid JSON object only. No markdown fences or commentary.
 Required structure:
 {
   "title": "SHORT TITLE IN CAPS",
@@ -21,7 +21,7 @@ Rules:
 - duration: 10 to 20 seconds.
 - panels: 1 to 3 items.
 - Every panel needs labels, counter, sky, and chars.
-- counter may be null.
+- counter must be an object with name and keys.
 - sky values: 0 means sunset/daylight; 1 means night.
 - Character x values: 0 to 1. Changing x animates walking.
 - Allowed poses: stand, cross, armUp, bow, reach.
@@ -49,7 +49,14 @@ const TIMELINE_SCHEMA = {
         type: "object",
         properties: {
           labels: { type: "array", items: { type: "array" } },
-          counter: { type: "object" },
+          counter: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              keys: { type: "array", items: { type: "array" } }
+            },
+            required: ["name", "keys"]
+          },
           sky: { type: "array", items: { type: "array" } },
           chars: {
             type: "array",
@@ -58,7 +65,7 @@ const TIMELINE_SCHEMA = {
               properties: {
                 t: { type: "number" },
                 x: { type: "number" },
-                pose: { type: "string" }
+                pose: { type: "string", enum: ["stand", "cross", "armUp", "bow", "reach"] }
               },
               required: ["t", "x", "pose"]
             }
@@ -70,6 +77,75 @@ const TIMELINE_SCHEMA = {
   },
   required: ["title", "duration", "outro", "panels"]
 };
+
+function getOutputText(data) {
+  return data.output_text ||
+    (Array.isArray(data.steps)
+      ? data.steps
+          .filter(step => step.type === "model_output")
+          .flatMap(step => step.content || [])
+          .filter(item => item.type === "text")
+          .map(item => item.text)
+          .join("\n")
+      : "");
+}
+
+function isTemporaryCapacityError(status, message) {
+  return [429, 500, 502, 503, 504, 529].includes(status) ||
+    /high demand|overloaded|capacity|temporarily unavailable|try again later/i.test(message || "");
+}
+
+async function requestModel(model, prompt, key) {
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": key
+    },
+    body: JSON.stringify({
+      model,
+      input: SYSTEM + "\n\nUSER STORY REQUEST:\n" + prompt,
+      response_format: TIMELINE_SCHEMA,
+      store: false,
+      stream: false
+    })
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    const message = data.error && data.error.message
+      ? data.error.message
+      : "Gemini request failed with HTTP " + response.status;
+    const error = new Error(message);
+    error.status = response.status;
+    error.temporary = isTemporaryCapacityError(response.status, message);
+    throw error;
+  }
+
+  const outputText = getOutputText(data);
+  if (!outputText) {
+    const error = new Error("Gemini returned no story text. Please try again.");
+    error.temporary = false;
+    throw error;
+  }
+
+  let timeline;
+  try {
+    timeline = JSON.parse(outputText);
+  } catch {
+    const error = new Error("Gemini returned invalid JSON. Please try generating again.");
+    error.temporary = false;
+    throw error;
+  }
+
+  if (!timeline || !Array.isArray(timeline.panels) || timeline.panels.length === 0) {
+    const error = new Error("Gemini's response did not contain a usable animation timeline.");
+    error.temporary = false;
+    throw error;
+  }
+
+  return timeline;
+}
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -88,61 +164,24 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: "Please enter a story prompt." });
     }
 
-    const requestBody = {
-      model: "gemini-3.8-flash",
-      input: SYSTEM + "\n\nUSER STORY REQUEST:\n" + prompt,
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: TIMELINE_SCHEMA
-      },
-      store: false,
-      stream: false
-    };
+    const models = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash-lite"];
+    let lastError;
 
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": key
-      },
-      body: JSON.stringify(requestBody)
+    for (let i = 0; i < models.length; i++) {
+      try {
+        const timeline = await requestModel(models[i], prompt, key);
+        return res.status(200).json({ timeline, model: models[i] });
+      } catch (error) {
+        lastError = error;
+        if (!error.temporary || i === models.length - 1) break;
+      }
+    }
+
+    return res.status(lastError && lastError.status >= 500 ? 502 : (lastError && lastError.status) || 503).json({
+      error: lastError && lastError.message
+        ? lastError.message
+        : "All Gemini models are temporarily unavailable. Please try again shortly."
     });
-
-    const data = await response.json();
-    if (!response.ok) {
-      const message = data.error && data.error.message
-        ? data.error.message
-        : "Gemini request failed with HTTP " + response.status;
-      return res.status(response.status >= 500 ? 502 : response.status).json({ error: message });
-    }
-
-    const outputText = data.output_text ||
-      (Array.isArray(data.steps)
-        ? data.steps
-            .filter(step => step.type === "model_output")
-            .flatMap(step => step.content || [])
-            .filter(item => item.type === "text")
-            .map(item => item.text)
-            .join("\n")
-        : "");
-
-    if (!outputText) {
-      return res.status(502).json({ error: "Gemini returned no story text. Please try again." });
-    }
-
-    let timeline;
-    try {
-      timeline = JSON.parse(outputText);
-    } catch {
-      return res.status(502).json({ error: "Gemini returned invalid JSON. Please try generating again." });
-    }
-
-    if (!timeline || !Array.isArray(timeline.panels) || timeline.panels.length === 0) {
-      return res.status(502).json({ error: "Gemini's response did not contain a usable animation timeline." });
-    }
-
-    return res.status(200).json({ timeline });
   } catch (error) {
     return res.status(500).json({
       error: error && error.message ? error.message : "Unexpected server error."
