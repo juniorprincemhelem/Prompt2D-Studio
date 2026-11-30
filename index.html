@@ -413,10 +413,22 @@ function render(t){
     g.save();g.translate(W/2+panX*W,y0+ph*.55+panY*ph);g.scale(clamp(zoom,.5,3),clamp(zoom,.5,3));g.translate(-W/2,-(y0+ph*.55));
     const br=Math.sin(t*2.2+i)*1.2,pp={...c.p,lean:c.p.lean+br*.6};
     const facing=dirs[i]||1,baseY=y0+ph*.9,phase=c.x*W/26;
+    // Active object interactions steer the character's front hand toward the real prop anchor.
+    const activeInteraction=(p.entities||[]).map(e=>({e,q:entityAt(e,t)})).find(({e})=>e.type==="object"&&e.interaction&&t>=(e.interactionStart??0)&&t<=(e.interactionEnd??(e.interactionStart??0)+1.2));
+    let interactionTarget=null;
+    if(activeInteraction){
+      const {e,q}=activeInteraction,kind=(e.kind||"").toLowerCase();
+      const tx=q.x*W,ty=baseY+(q.y-.9)*220*sc;
+      interactionTarget=kind==="door"?{x:tx+20*sc,y:ty-50*sc}:kind==="drawer"||kind==="drawer_unit"?{x:tx,y:ty-57*sc}:kind==="cabinet"||kind==="cupboard"?{x:tx-9*sc,y:ty-45*sc}:{x:tx,y:ty-25*sc};
+      const shoulderX=Math.sin(pp.lean*D)*48,shoulderY=(pp.hip??-86)-Math.cos(pp.lean*D)*48;
+      const dx=(interactionTarget.x-c.x*W)/(facing*sc)-shoulderX,dy=(interactionTarget.y-baseY)/sc-shoulderY;
+      pp.a1=clamp(Math.atan2(dx,dy)/D,-95,95);pp.b1=0;
+      pp.expression=pp.expression||"neutral";
+    }
     const stride=Math.sin(phase*1.8),armSwing=stride*30*mv*.55;
     const shoulderX=Math.sin(pp.lean*D)*48,shoulderY=(pp.hip??-86)-Math.abs(stride)*4*mv-Math.cos(pp.lean*D)*48;
-    const handPoint=(angle,bend)=>({x:c.x*W+facing*sc*(shoulderX+Math.sin((angle+bend)*D)*28),y:baseY+sc*(shoulderY+Math.cos((angle+bend)*D)*28)});
-    const frontHand=handPoint(pp.a1+armSwing,pp.b1),backHand=handPoint(pp.a2-armSwing,pp.b2);
+    const handPoint=(angle,bend)=>({x:c.x*W+facing*sc*(shoulderX+Math.sin((angle+bend)*D)*58),y:baseY+sc*(shoulderY+Math.cos((angle+bend)*D)*58)});
+    const frontHand=interactionTarget||handPoint(pp.a1+armSwing,pp.b1),backHand=handPoint(pp.a2-armSwing,pp.b2);
     const actor={...c,handX:frontHand.x,handY:frontHand.y,backHandX:backHand.x,backHandY:backHand.y,baseY,sceneScale:sc};
     person(c.x*W,baseY,pp,mv,phase,facing,sc);
     // Render non-human entities in the same panel timeline.
