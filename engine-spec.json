@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "description": "Shared action, prop, camera and composition vocabulary for Prompt2D Studio. Every action listed here must have a visible renderer implementation.",
+  "actions": {
+    "walk_to": {
+      "target": "position_or_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Character translates with a walking cycle and faces travel direction."
+    },
+    "sit": {
+      "target": "seat_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Character lowers into a seated pose aligned to the seat."
+    },
+    "stand_up": {
+      "target": "self",
+      "required": [],
+      "visibleResult": "Character rises from seated or low pose into standing."
+    },
+    "turn": {
+      "target": "direction_or_character_or_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Character body/facing direction rotates toward target."
+    },
+    "look_at": {
+      "target": "character_or_prop_or_direction",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Head and upper body gaze toward target."
+    },
+    "reach": {
+      "target": "prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Character extends a hand toward target."
+    },
+    "pick_up": {
+      "target": "prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Character contacts prop and attaches it to the hand."
+    },
+    "drop": {
+      "target": "held_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Prop detaches from hand and falls/settles."
+    },
+    "open_door": {
+      "target": "door_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Door rotates open around its hinge."
+    },
+    "close_door": {
+      "target": "door_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Door rotates shut around its hinge."
+    },
+    "kneel": {
+      "target": "self",
+      "required": [],
+      "visibleResult": "Character lowers onto knees."
+    },
+    "lie_down": {
+      "target": "surface_prop",
+      "required": [
+        "target"
+      ],
+      "visibleResult": "Character transitions to a horizontal pose on the target surface."
+    }
+  },
+  "props": [
+    "door",
+    "sofa",
+    "chair",
+    "table",
+    "backpack",
+    "phone",
+    "clock",
+    "window",
+    "bed",
+    "lamp"
+  ],
+  "camera": [
+    "wide",
+    "medium",
+    "close",
+    "track"
+  ],
+  "aspectRatios": {
+    "portrait": {
+      "ratio": "9:16",
+      "width": 720,
+      "height": 1280
+    },
+    "landscape": {
+      "ratio": "16:9",
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "validation": {
+    "rejectUnknownActions": true,
+    "rejectUnknownProps": true,
+    "requireActionTargets": true,
+    "requireOrderedKeyframes": true,
+    "repairAttempts": 1,
+    "neverSilentlySkipActions": true
+  }
+}
