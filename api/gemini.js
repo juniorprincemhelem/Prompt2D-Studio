@@ -151,14 +151,14 @@ function validateInteractions(timeline) {
   const duration = Number(timeline.duration) || 13;
   const panelDuration = duration / Math.max(1, (timeline.panels || []).length);
   (timeline.panels || []).forEach((panel, panelIndex) => {
-    (panel.entities || []).forEach((entity, entityIndex) => {
+    (Array.isArray(panel.entities) ? panel.entities : []).forEach((entity, entityIndex) => {
       if (!entity.interaction) return;
       const label = "Panel " + (panelIndex + 1) + ", entity " + (entity.id || (entityIndex + 1));
       if (entity.type !== "object") errors.push(label + ": interactions can only target object entities.");
       if (!actions.has(entity.interaction)) errors.push(label + ": unsupported interaction action.");
       const start = Number(entity.interactionStart), end = Number(entity.interactionEnd);
       if (!hasFiniteNumber(entity.interactionStart) || !hasFiniteNumber(entity.interactionEnd) || start < 0 || end <= start || end > panelDuration) {
-        errors.push(label + ": interactionStart and interactionEnd must form a valid time interval within the story.");
+        errors.push(label + ": interactionStart and interactionEnd must form a valid time interval within this panel.");
       }
       if (["place", "pickup"].includes(entity.interaction)) {
         if (!entity.attachedToCharacter || !hasFiniteNumber(entity.attachAt)) {
@@ -223,8 +223,11 @@ function validateTimelineStructure(timeline) {
       previous = numericTime;
     });
   };
-  panels.forEach((panel, index) => {
+  panels.forEach((rawPanel, index) => {
+    const panel = rawPanel && typeof rawPanel === "object" ? rawPanel : {};
     const prefix = "Panel " + (index + 1);
+    if (!rawPanel || typeof rawPanel !== "object") errors.push(prefix + " must be an object.");
+    if (panel.entities !== undefined && !Array.isArray(panel.entities)) errors.push(prefix + " entities must be an array.");
     if (!Array.isArray(panel.chars) || !panel.chars.length) errors.push(prefix + " must include at least one character keyframe.");
     if (!Array.isArray(panel.labels) || !panel.counter || !Array.isArray(panel.counter.keys) || !Array.isArray(panel.sky)) {
       errors.push(prefix + " is missing required labels, counter keys or sky keyframes.");
