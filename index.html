@@ -113,40 +113,61 @@ function entityAt(e,t){
     pose:u<.5?(a.pose||e.pose||"idle"):(b.pose||e.pose||"idle")};
 }
 function drawAnimal(e,t,baseY,scale){
-  const q=entityAt(e,t),kind=(e.kind||e.species||"dog").toLowerCase(),sc=(e.scale||.8)*scale;
-  const x=q.x*W,y=baseY+(q.y-.9)*220*scale;
+  const q=entityAt(e,t),kind=(e.kind||e.species||"dog").toLowerCase(),pose=(q.pose||"idle").toLowerCase();
+  const sc=(e.scale||.8)*scale,phase=t*(pose==="run"?15:pose==="walk"?7:3.5);
+  const gait=(pose==="run"?1:pose==="walk"?.55:pose==="crawl"?.35:0);
+  const jump=pose==="jump"?Math.abs(Math.sin(t*5))*30:0;
+  const x=q.x*W,y=baseY+(q.y-.9)*220*scale-jump*scale;
   g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
   const fur=e.color||((kind==="cat")?"#b8a18a":"#b88754");
   g.lineCap="round";g.lineJoin="round";g.strokeStyle=fur;g.fillStyle=fur;
   if(["bird","parrot","pigeon","duck"].includes(kind)){
+    const flap=pose==="fly"||pose==="flying"?Math.sin(t*17)*.85:Math.sin(t*2)*.12;
     g.beginPath();g.ellipse(0,-28,27,19,0,0,7);g.fill();
+    g.save();g.translate(-3,-37);g.rotate(-flap);
+    g.fillStyle=kind==="duck"?"#b78a42":"#8c9fb4";
+    g.beginPath();g.ellipse(-14,-9,13,23,-.55,0,7);g.fill();g.restore();
+    g.save();g.translate(3,-37);g.rotate(flap);
+    g.beginPath();g.ellipse(14,-9,13,23,.55,0,7);g.fill();g.restore();
     g.beginPath();g.arc(20,-49,15,0,7);g.fill();
     g.fillStyle="#e7b34b";g.beginPath();g.moveTo(32,-49);g.lineTo(49,-44);g.lineTo(32,-39);g.fill();
     g.strokeStyle=fur;g.lineWidth=7;g.beginPath();g.moveTo(-10,-18);g.lineTo(-12,0);g.moveTo(7,-18);g.lineTo(9,0);g.stroke();
     g.fillStyle="#171923";g.beginPath();g.arc(24,-53,2.5,0,7);g.fill();
-    g.strokeStyle=fur;g.lineWidth=8;g.beginPath();g.moveTo(-15,-31);g.quadraticCurveTo(-38,-45,-42,-26);g.stroke();
-  }else if(["fish"].includes(kind)){
+  }else if(kind==="fish"){
+    const tail=Math.sin(t*12)*13;
     g.beginPath();g.ellipse(0,-27,36,19,0,0,7);g.fill();
-    g.beginPath();g.moveTo(-34,-27);g.lineTo(-55,-44);g.lineTo(-55,-10);g.closePath();g.fill();
+    g.save();g.translate(-34,-27);g.rotate(tail*D);g.beginPath();g.moveTo(0,0);g.lineTo(-23,-18);g.lineTo(-23,18);g.closePath();g.fill();g.restore();
     g.fillStyle="#171923";g.beginPath();g.arc(22,-31,3,0,7);g.fill();
+    g.fillStyle="rgba(255,255,255,.65)";for(let i=0;i<3;i++){g.beginPath();g.arc(-12+i*9,-57-Math.abs(Math.sin(t*2+i))*5,3,0,7);g.fill()}
   }else if(["butterfly","bee","ant","insect"].includes(kind)){
+    const wing=Math.sin(t*22)*.75;
     g.fillStyle="rgba(210,220,255,.65)";
-    g.beginPath();g.ellipse(-12,-43,13,22,-.5,0,7);g.ellipse(13,-43,13,22,.5,0,7);g.fill();
+    g.save();g.translate(-5,-42);g.rotate(-wing);g.beginPath();g.ellipse(-12,-4,13,22,-.5,0,7);g.fill();g.restore();
+    g.save();g.translate(5,-42);g.rotate(wing);g.beginPath();g.ellipse(12,-4,13,22,.5,0,7);g.fill();g.restore();
     g.fillStyle=fur;g.beginPath();g.ellipse(0,-27,7,24,0,0,7);g.arc(0,-52,9,0,7);g.fill();
-    g.strokeStyle=fur;g.lineWidth=3;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(0,-18);g.lineTo(i*13,-3);g.stroke()}
+    g.strokeStyle=fur;g.lineWidth=3;for(let i=-1;i<=1;i++){const kick=Math.sin(phase+i)*5*gait;g.beginPath();g.moveTo(0,-18);g.lineTo(i*13,-3+kick);g.stroke()}
     g.beginPath();g.moveTo(-4,-59);g.quadraticCurveTo(-15,-73,-18,-65);g.moveTo(4,-59);g.quadraticCurveTo(15,-73,18,-65);g.stroke();
+  }else if(kind==="snake"){
+    g.lineWidth=15;g.beginPath();g.moveTo(-55,-15);for(let i=0;i<=8;i++){const xx=-55+i*14;g.lineTo(xx,-20+Math.sin(t*5+i*.8)*7)}g.stroke();
+    g.fillStyle=fur;g.beginPath();g.ellipse(58,-20,15,10,0,0,7);g.fill();
+    g.fillStyle="#171923";g.beginPath();g.arc(64,-24,2,0,7);g.fill();
   }else{
-    // Quadruped body, head, tail and four articulated-looking legs.
+    // Quadruped gait: alternating fore/hind leg swings, with separate walk/run timing.
+    const stride=Math.sin(phase)*22*gait,opposite=Math.sin(phase+Math.PI)*22*gait;
+    const bodyBob=(pose==="run"?Math.abs(Math.sin(phase*2))*5:Math.sin(phase*2)*2)*gait;
+    g.save();g.translate(0,-bodyBob);
     g.beginPath();g.ellipse(-2,-31,39,21,0,0,7);g.fill();
     g.beginPath();g.arc(34,-47,17,0,7);g.fill();
     if(kind==="cat"){g.beginPath();g.moveTo(23,-58);g.lineTo(25,-79);g.lineTo(37,-61);g.moveTo(39,-61);g.lineTo(52,-78);g.lineTo(51,-54);g.fill()}
     else {g.beginPath();g.ellipse(47,-39,12,8,.2,0,7);g.fill()}
     g.strokeStyle=fur;g.lineWidth=8;
-    const step=q.pose==="run"?Math.sin(t*13)*8:Math.sin(t*5)*2;
-    for(const lx of [-25,20])for(const side of [-1,1]){g.beginPath();g.moveTo(lx,-19);g.lineTo(lx+side*step,-2);g.stroke()}
-    g.beginPath();g.moveTo(-37,-35);g.quadraticCurveTo(-59,-43,-59,-60);g.stroke();
+    for(const leg of [{x:-25,s:stride},{x:20,s:opposite}]){
+      g.beginPath();g.moveTo(leg.x,-19);g.lineTo(leg.x+leg.s*.65,-5);g.lineTo(leg.x+leg.s,0);g.stroke();
+    }
+    g.beginPath();g.moveTo(-37,-35);g.quadraticCurveTo(-59,-43+Math.sin(t*4)*5,-59,-60);g.stroke();
     g.fillStyle="#171923";g.beginPath();g.arc(40,-51,2.5,0,7);g.fill();
     if(kind==="cat"){g.strokeStyle="#33251e";g.lineWidth=1.5;g.beginPath();g.moveTo(49,-38);g.lineTo(66,-42);g.moveTo(49,-36);g.lineTo(66,-33);g.stroke()}
+    g.restore();
   }
   g.restore();
 }
