@@ -208,14 +208,18 @@ function drawAnimal(e,t,baseY,scale){
 function drawObject(e,t,baseY,scale,actor){
   const q=entityAt(e,t),kind=(e.kind||e.typeName||"box").toLowerCase(),sc=(e.scale||1)*scale;
   let px=q.x,py=q.y;
+  let releaseFromX=actor?actor.x: q.x,releaseFromY=q.y;
   if(e.attachedToCharacter&&actor&&t>=(e.attachAt??0)&&t<(e.releaseAt??Infinity)){
-    const facing=actor.dx<0?-1:1;
-    px=actor.x+facing*.065;py=(actor.p.hip<-70?.76:.83);
+    const hand=(e.attachHand||"front")==="back"?{x:actor.backHandX,y:actor.backHandY}:{x:actor.handX,y:actor.handY};
+    px=hand.x/W;py=.9+(hand.y-baseY)/(220*scale);
+    releaseFromX=px;releaseFromY=py;
   }else if(e.releaseAt!==undefined&&t>=e.releaseAt&&e.releaseX!==undefined){
-    const fromX=actor?actor.x+(actor.dx<0?-.065:.065):q.x;
+    const hand=(e.attachHand||"front")==="back"?{x:actor?.backHandX,y:actor?.backHandY}:{x:actor?.handX,y:actor?.handY};
+    const fromX=Number.isFinite(hand.x)?hand.x/W:(actor?actor.x:q.x);
+    const fromY=Number.isFinite(hand.y)?.9+(hand.y-baseY)/(220*scale):q.y;
     const u=clamp((t-e.releaseAt)/.35,0,1);
     px=fromX+(e.releaseX-fromX)*ease(u);
-    py=(e.releaseY??q.y);
+    py=fromY+((e.releaseY??q.y)-fromY)*ease(u);
   }
   const x=px*W,y=baseY+(py-.9)*220*scale;
   g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
@@ -360,12 +364,18 @@ function render(t){
     const panX=cam.xKeys?val(cam.xKeys,t,true):(cam.x||0),panY=cam.yKeys?val(cam.yKeys,t,true):(cam.y||0);
     g.save();g.translate(W/2+panX*W,y0+ph*.55+panY*ph);g.scale(clamp(zoom,.5,3),clamp(zoom,.5,3));g.translate(-W/2,-(y0+ph*.55));
     const br=Math.sin(t*2.2+i)*1.2,pp={...c.p,lean:c.p.lean+br*.6};
-    person(c.x*W,y0+ph*.9,pp,mv,c.x*W/26,dirs[i]||1,sc);
+    const facing=dirs[i]||1,baseY=y0+ph*.9,phase=c.x*W/26;
+    const stride=Math.sin(phase*1.8),armSwing=stride*30*mv*.55;
+    const shoulderX=Math.sin(pp.lean*D)*48,shoulderY=(pp.hip??-86)-Math.abs(stride)*4*mv-Math.cos(pp.lean*D)*48;
+    const handPoint=(angle,bend)=>({x:c.x*W+facing*sc*(shoulderX+Math.sin((angle+bend)*D)*28),y:baseY+sc*(shoulderY+Math.cos((angle+bend)*D)*28)});
+    const frontHand=handPoint(pp.a1+armSwing,pp.b1),backHand=handPoint(pp.a2-armSwing,pp.b2);
+    const actor={...c,handX:frontHand.x,handY:frontHand.y,backHandX:backHand.x,backHandY:backHand.y,baseY,sceneScale:sc};
+    person(c.x*W,baseY,pp,mv,phase,facing,sc);
     // Render non-human entities in the same panel timeline.
     (p.entities||[]).forEach(e=>{
-      if(e.type==="animal"||e.type==="creature")drawAnimal(e,t,y0+ph*.9,sc);
-      else if(e.type==="vehicle")drawVehicle(e,t,y0+ph*.9,sc);
-      else if(e.type==="object")drawObject(e,t,y0+ph*.9,sc,c);
+      if(e.type==="animal"||e.type==="creature")drawAnimal(e,t,baseY,sc);
+      else if(e.type==="vehicle")drawVehicle(e,t,baseY,sc);
+      else if(e.type==="object")drawObject(e,t,baseY,sc,actor);
       else if(e.type==="environment")drawEnvironment(e,t,y0,ph,sc);
     });
     g.restore();
