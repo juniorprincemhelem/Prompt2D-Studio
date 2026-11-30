@@ -136,3 +136,9 @@ test("checks interaction intervals against the individual panel duration", () =>
   }];
   assert.ok(validateInteractions(value).some(error => error.includes("valid time interval")));
 });
+
+test("returns validation errors instead of crashing on malformed panel entries", () => {
+  const value = { duration: 12, panels: [null, { chars: [], labels: [], counter: { keys: [] }, sky: [], entities: [null] }] };
+  assert.ok(validateTimelineStructure(value).length > 0);
+  assert.doesNotThrow(() => validateInteractions(value));
+});
