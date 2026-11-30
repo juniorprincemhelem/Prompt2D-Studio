@@ -95,12 +95,23 @@
     "bed",
     "lamp"
   ],
-  "camera": [
-    "wide",
-    "medium",
-    "close",
-    "track"
-  ],
+  "camera": {
+    "zoom": {
+      "min": 0.5,
+      "max": 3,
+      "default": 1
+    },
+    "pan": {
+      "x": "normalized horizontal offset",
+      "y": "normalized vertical offset"
+    },
+    "keyframes": [
+      "zoomKeys",
+      "xKeys",
+      "yKeys"
+    ],
+    "description": "Interpolate camera zoom and pan per panel. Camera transforms affect scene characters and entities while captions and counters remain screen-space overlays."
+  },
   "aspectRatios": {
     "portrait": {
       "ratio": "9:16",
@@ -131,7 +142,7 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven.",
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays.",
   "entityTypes": {
     "human": {
       "rigs": [
@@ -385,6 +396,18 @@
     },
     "seating": {
       "description": "Place the character over a chair or sofa and transition to the sit pose."
+    }
+  },
+  "outputFormats": {
+    "portrait": {
+      "width": 720,
+      "height": 1280,
+      "ratio": "9:16"
+    },
+    "landscape": {
+      "width": 1280,
+      "height": 720,
+      "ratio": "16:9"
     }
   }
 }
