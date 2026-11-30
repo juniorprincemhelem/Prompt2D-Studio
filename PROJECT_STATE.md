@@ -6,9 +6,9 @@
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commit:** `5b1b5947be5ab47d1126d1b0556e87ec0f63e527`  
+**Latest application-code commit:** `a42d90c25f8e3312795b202ea19acacc72ee1059`  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
-**Latest known production deployment:** Build in progress — deployment `dpl_C4QmqEPdLJL2tToeR5dovXB7ZeKL`; do not use as production-ready until Vercel reports READY.
+**Latest known production deployment:** New deployment for commit `a42d90c25f8e3312795b202ea19acacc72ee1059` pending verification; do not claim READY until Vercel confirms.
 
 ## 1. Product vision
 
@@ -91,6 +91,7 @@ Before editing, fetch the latest file from GitHub and use its current SHA for up
 ## 5. Latest completed change
 
 **Latest fixes (awaiting user device test):**
+- Commit `a42d90c25f8e3312795b202ea19acacc72ee1059`: fixed `say()` calling `classList.add('')` for neutral status messages. This DOMException prevented recording from starting and could interrupt the playback completion callback. Status helper now adds a class only when non-empty; recording error/empty-file paths also restore the record button.
 - Commit `5b1b5947be5ab47d1126d1b0556e87ec0f63e527`: aligned Gemini examples and explicit keyframe-time rules with the new panel-local scene clock.
 - Commit `2ea5fd7cae8bec6445dbf36658785d2e83d0f7a0`: recorder now checks for canvas capture and MediaRecorder support, prefers broadly supported WebM codecs, handles start/encoding/empty-file errors, records at 30 fps, finalizes data, stops stream tracks, triggers a named download and reports the output size.
 - Commit `2f7e42d5112804582a89fb648c5f621b2880427f`: strengthened Gemini instructions to preserve all requested subjects/actions and their order, and clarified that panels are consecutive story scenes.
