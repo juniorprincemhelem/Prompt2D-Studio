@@ -90,15 +90,17 @@ function person(x,fy,P,mv,ph,dir,sc){
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,0,28,6,0,0,7);g.fill();
   g.lineCap='round';g.lineJoin='round';
   g.shadowColor='rgba(170,190,255,.45)';g.shadowBlur=16;
-  const hip=P.hip??-86,sw=Math.sin(ph)*30*mv,L=P.lean*D;
-  const walk=mv*(P.hip<-70?1:0);
+  const moving=clamp(mv,0,1),stride=Math.sin(ph*1.8),bounce=Math.abs(stride)*4*moving;
+  const hip=(P.hip??-86)-bounce,sw=stride*30*moving,L=P.lean*D;
+  const walk=moving*(P.hip<-70?1:0);
   limb(0,hip,(P.l1??-7)-sw,(P.l1b??-8)-walk*18,42,42,15,'#9aa1b4'); // back leg
   limb(0,hip,(P.l2??7)+sw,(P.l2b??8)+walk*18,42,42,15,'#f1f3f8');  // front leg
   const sx=Math.sin(L)*48,sy=hip-Math.cos(L)*48,tx=Math.sin(L)*58,ty=hip-Math.cos(L)*58;
-  limb(sx,sy,P.a2+sw*.9,P.b2,30,28,12,'#9aa1b4');      // back arm
+  limb(sx,sy,P.a2-sw*.55,P.b2,30,28,12,'#9aa1b4');      // back arm
   g.strokeStyle='#6a4a3c';g.lineWidth=22;g.beginPath();g.moveTo(0,hip);g.lineTo(tx,ty);g.stroke(); // vest
-  limb(sx,sy,P.a1-sw*.9,P.b1,30,28,12,'#f1f3f8');      // front arm
+  limb(sx,sy,P.a1+sw*.55,P.b1,30,28,12,'#f1f3f8');      // front arm
   const hl=(P.lean+P.head)*D,hxp=tx+Math.sin(hl)*21,hyp=ty-Math.cos(hl)*21;
+  g.fillStyle='#e8c5a7';g.beginPath();g.arc(sx+Math.sin((P.a1+P.b1)*D)*58,sy+Math.cos((P.a1+P.b1)*D)*58,5,0,7);g.fill();
   g.fillStyle='#f4f6fa';g.beginPath();g.arc(hxp,hyp,17,0,7);g.fill();
   g.shadowBlur=0;g.fillStyle='#2a2d38';g.beginPath();g.arc(hxp+7,hyp-1,1.8,0,7);g.fill();
   g.restore();
