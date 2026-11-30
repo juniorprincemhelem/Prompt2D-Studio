@@ -2,11 +2,11 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (panel-local timeline structure validation)  
+**Last updated:** 2026-11-30 (malformed timeline guard and validation tests)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commits:** `6000c559e26c7df7753d72309a849b47d046f08c` (harden timeline structure validation); `e56bd5735c1d7d3ee64d3e587443b3b907b95e5f` (panel-local timeline validation); `28196e9c13a9771cdee2e52848c28f71f9705020` (export validator for tests); `f98b90400c3ea1de93c88145858bcd0058ff4e2a` (single-pass Gemini interaction repair); interaction validation: `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849`; push/pull body mechanics: `239a88bb7a0eecddc2e08513119f257941e80da2`; leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
+**Latest application-code commits:** `4090f95fdd42a29cdaea5b398131e1abbc8a3b09` (guard malformed panel/entity entries); `6000c559e26c7df7753d72309a849b47d046f08c` (harden timeline structure validation); `e56bd5735c1d7d3ee64d3e587443b3b907b95e5f` (panel-local timeline validation); `28196e9c13a9771cdee2e52848c28f71f9705020` (export validator for tests); `f98b90400c3ea1de93c88145858bcd0058ff4e2a` (single-pass Gemini interaction repair); interaction validation: `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849`; push/pull body mechanics: `239a88bb7a0eecddc2e08513119f257941e80da2`; leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
 **Latest verified application deployment:** `dpl_EUvpWhtpN7SJHRJ3d2awzusWG2fZ` for API commit `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849` is confirmed READY and carries the production alias `https://prompt2d-studio.vercel.app`. It includes the preceding leg-rig and push/pull commits. The interaction validator test commit `799fcc166cf468c436ea5385e3b9d2f7649daf63` has a Vercel READY deployment, but Vercel readiness is not evidence that the Node test suite passed. The CI workflow commit `1851ed6e8d81ab76ea2d331d19b515a0f1b3894d` was BUILDING at the last check. The API test-export fix `28196e9c13a9771cdee2e52848c28f71f9705020` also has a READY Vercel deployment.
 
@@ -186,7 +186,7 @@ The same commit:
 
 ## 6. Current testing status
 
-Latest code fixes are deployed through the main branch when Vercel confirms a ready deployment. Automated validator tests and a push/PR workflow have been added. The suite now also covers panel-local timing and timeline structure, but the workflow result still needs verification. Pending user verification on their Android device: generate a multi-action story, check that scenes play in order, record, and confirm the downloaded WebM/MP4 is non-empty and playable.
+Latest code fixes are deployed through the main branch when Vercel confirms a ready deployment. Automated validator tests and a push/PR workflow have been added. The suite now also covers panel-local timing, timeline structure and malformed data handling, but the workflow result still needs verification. Pending user verification on their Android device: generate a multi-action story, check that scenes play in order, record, and confirm the downloaded WebM/MP4 is non-empty and playable.
 
 Not yet fully tested end-to-end by the user.
 
@@ -221,7 +221,7 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 
 ## 8. Exact next step
 
-**Verify the GitHub Actions test run and fix any failures. Then build semantic story-action coverage validation and test the Gemini repair pass with deliberately malformed timelines.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
+**Verify the GitHub Actions test run and fix any failures. Then build semantic story-action coverage validation and exercise the Gemini repair pass against deliberately malformed timelines.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
 
 ## 9. Handoff rules for every future session
 
