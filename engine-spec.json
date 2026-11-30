@@ -142,7 +142,7 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays. Humanoid locomotion now uses a phase-based gait with alternating arm and leg motion and a subtle body bounce. This is an improved stylized cycle, not a full skeletal rig or physics simulation. Humanoid facial expressions support neutral, happy, sad, angry, surprised, sleepy and scared, with keyframe-based switching. Expression changes are discrete. Humanoid legs now use a simple two-link placement calculation to keep both feet near a consistent ground line during walking; terrain-aware foot locking and collision remain future work. Held objects can now follow the character's animated front or back hand anchor and release from that hand toward a specified point. Finger-level gripping and collision-aware IK are not implemented.",
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays. Humanoid locomotion now uses a phase-based gait with alternating arm and leg motion and a subtle body bounce. This is an improved stylized cycle, not a full skeletal rig or physics simulation. Humanoid facial expressions support neutral, happy, sad, angry, surprised, sleepy and scared, with keyframe-based switching. Expression changes are discrete. Humanoid legs now use a simple two-link placement calculation to keep both feet near a consistent ground line during walking; terrain-aware foot locking and collision remain future work. Held objects can now follow the character's animated front or back hand anchor and release from that hand toward a specified point. Finger-level gripping and collision-aware IK are not implemented. Quadruped animals now render four phased legs, paw details, body bounce and tail motion. Locomotion speed and intensity blend between adjacent timeline pose keys; turns use interpolated angle keyframes. This remains a stylized procedural rig.",
   "entityTypes": {
     "human": {
       "rigs": [
@@ -458,6 +458,16 @@
         "alternating step offsets driven by gait phase"
       ],
       "note": "This reduces vertical foot drift in the humanoid walk cycle. It is not full inverse-kinematics foot locking against arbitrary terrain or collision geometry."
+    },
+    "quadrupedLocomotion": {
+      "features": [
+        "four independently phased legs with alternating front/rear steps",
+        "visible paw placement and body bounce",
+        "tail secondary motion",
+        "interpolated gait intensity and speed between adjacent pose keyframes",
+        "keyframed angle for turns"
+      ],
+      "note": "A stylized procedural quadruped gait, not a species-specific skeletal rig or terrain-aware foot IK."
     }
   },
   "characterExpressions": [
