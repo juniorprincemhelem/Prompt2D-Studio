@@ -2,11 +2,11 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (refrigerator, bottle, drink pose and seated cat implementation)  
+**Last updated:** 2026-11-30 (humanoid articulated arm rig improvement)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commits:** `be714dd89d46debe46adb764bbcfd95f1367f7f6` (renderer), `a3899683fcad2ca1f795a2f02aa5d68775799110` (Gemini), `b1dcd02153f929c1c037af3ee920c9e75fe0cb6b` (engine spec)  
+**Latest application-code commits:** `e2421c493eeece63d24619810d404793878030ba` (humanoid articulated arm rig), `72999ca535b1893965c2194ea0f90868f67744ca` (engine spec)  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
 **Latest known production deployment:** New deployment for commit `a42d90c25f8e3312795b202ea19acacc72ee1059` pending verification; do not claim READY until Vercel confirms.
 
@@ -94,6 +94,16 @@ Before editing, fetch the latest file from GitHub and use its current SHA for up
 
 ## 5. Latest completed change
 
+**Humanoid articulated arm rig (new):**
+- Replaced single-path limb strokes for the arms with explicit upper-arm and forearm segments.
+- Added visible elbow and wrist joints and a hand shape.
+- Added a reusable two-bone solver so interaction reaches can target a world-space hand position rather than forcing a straight arm angle.
+- This is a foundational renderer capability and applies to future generated stories; it is not a full skeletal/physics system.
+- Code commit: `e2421c493eeece63d24619810d404793878030ba`.
+- Engine specification commit: `72999ca535b1893965c2194ea0f90868f67744ca`.
+- Not yet visually tested against generated prompts or on Android.
+
+
 **Latest fixes (awaiting user device test):**
 - Commit `a42d90c25f8e3312795b202ea19acacc72ee1059`: fixed `say()` calling `classList.add('')` for neutral status messages. This DOMException prevented recording from starting and could interrupt the playback completion callback. Status helper now adds a class only when non-empty; recording error/empty-file paths also restore the record button.
 - Commit `5b1b5947be5ab47d1126d1b0556e87ec0f63e527`: aligned Gemini examples and explicit keyframe-time rules with the new panel-local scene clock.
@@ -157,7 +167,7 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 
 ## 8. Exact next step
 
-**Get the user's Android browser test of the new recorder and sequential scene playback.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
+**Verify the articulated arm rig in a generated interaction story, then continue general rig architecture.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
 
 ## 9. Handoff rules for every future session
 
