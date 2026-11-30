@@ -55,11 +55,14 @@ function val(keys,t,smooth){ // keys [[t,v]]
   return keys[keys.length-1][1];
 }
 const POSE={ // angles from straight down, + = forward
- stand:{lean:0,head:0,a1:6,b1:8,a2:-6,b2:8},
- cross:{lean:0,head:4,a1:25,b1:100,a2:20,b2:100},
- armUp:{lean:-4,head:-6,a1:20,b1:8,a2:165,b2:10},
- bow:{lean:28,head:15,a1:30,b1:10,a2:40,b2:10},
- reach:{lean:8,head:0,a1:85,b1:5,a2:10,b2:8}};
+ stand:{lean:0,head:0,a1:6,b1:8,a2:-6,b2:8,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
+ cross:{lean:0,head:4,a1:25,b1:100,a2:20,b2:100,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
+ armUp:{lean:-4,head:-6,a1:20,b1:8,a2:165,b2:10,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
+ bow:{lean:28,head:15,a1:30,b1:10,a2:40,b2:10,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
+ reach:{lean:8,head:0,a1:85,b1:5,a2:10,b2:8,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
+ sit:{lean:2,head:0,a1:12,b1:12,a2:-12,b2:12,hip:-58,l1:72,l1b:-72,l2:72,l2b:-72},
+ kneel:{lean:3,head:0,a1:10,b1:12,a2:-10,b2:12,hip:-62,l1:18,l1b:92,l2:-18,l2b:-92},
+ lieDown:{lean:88,head:0,a1:80,b1:5,a2:80,b2:5,hip:-36,l1:90,l1b:0,l2:90,l2b:0}};
 function charAt(chars,t){
   const f=(tt)=>{
     let a=chars[0],b=chars[0],u=0;
@@ -84,9 +87,10 @@ function person(x,fy,P,mv,ph,dir,sc){
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,0,28,6,0,0,7);g.fill();
   g.lineCap='round';g.lineJoin='round';
   g.shadowColor='rgba(170,190,255,.45)';g.shadowBlur=16;
-  const hip=-86,sw=Math.sin(ph)*30*mv,L=P.lean*D;
-  limb(0,hip,-sw,-10*mv,42,42,15,'#9aa1b4');           // back leg
-  limb(0,hip,sw,-12*mv,42,42,15,'#f1f3f8');            // front leg
+  const hip=P.hip??-86,sw=Math.sin(ph)*30*mv,L=P.lean*D;
+  const walk=mv*(P.hip<-70?1:0);
+  limb(0,hip,(P.l1??-7)-sw,(P.l1b??-8)-walk*18,42,42,15,'#9aa1b4'); // back leg
+  limb(0,hip,(P.l2??7)+sw,(P.l2b??8)+walk*18,42,42,15,'#f1f3f8');  // front leg
   const sx=Math.sin(L)*48,sy=hip-Math.cos(L)*48,tx=Math.sin(L)*58,ty=hip-Math.cos(L)*58;
   limb(sx,sy,P.a2+sw*.9,P.b2,30,28,12,'#9aa1b4');      // back arm
   g.strokeStyle='#6a4a3c';g.lineWidth=22;g.beginPath();g.moveTo(0,hip);g.lineTo(tx,ty);g.stroke(); // vest
