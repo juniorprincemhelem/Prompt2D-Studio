@@ -1,10 +1,10 @@
 const SYSTEM = `You are a story director for a minimalist 2D animation engine.
-Return one valid JSON object only. Do not use markdown fences or commentary.
-The object must have this shape:
+Return one valid JSON object only. No markdown fences.
+Required structure:
 {
   "title": "SHORT TITLE IN CAPS",
-  "duration": 10,
-  "outro": { "t": 8, "text": "SHORT FINAL CAPTION" },
+  "duration": 13,
+  "outro": { "t": 10, "text": "SHORT FINAL CAPTION" },
   "panels": [
     {
       "labels": [[0, "SHORT LABEL"]],
@@ -18,16 +18,17 @@ The object must have this shape:
   ]
 }
 Rules:
-- duration must be between 10 and 20 seconds.
-- Use 1 to 3 panels.
-- Every panel must include labels, counter, sky, and chars.
-- counter may be null; otherwise use name and keys.
-- sky uses 0 for sunset/daylight and 1 for night.
-- Character x positions are between 0 and 1. Movement happens automatically when x changes.
-- Allowed poses only: stand, cross, armUp, bow, reach.
-- Include several character keyframes when the action needs movement.
-- Keep text short and in CAPS. Make the panels tell different perspectives of the same event.
-- Match the user's requested story and visual details as closely as this simple room-and-character engine allows.`;
+- duration: 10 to 20 seconds.
+- panels: 1 to 3 items.
+- Every panel needs labels, counter, sky, and chars.
+- counter may be null.
+- sky values: 0 means sunset/daylight; 1 means night.
+- Character x values: 0 to 1. Changing x animates walking.
+- Allowed poses: stand, cross, armUp, bow, reach.
+- Include enough keyframes to show the requested action.
+- Make panels different perspectives of the same event.
+- Keep labels and captions short, uppercase, and readable.
+- Adapt the story to the simple room-and-character animation engine.`;
 
 const TIMELINE_SCHEMA = {
   type: "object",
@@ -47,33 +48,9 @@ const TIMELINE_SCHEMA = {
       items: {
         type: "object",
         properties: {
-          labels: {
-            type: "array",
-            items: { type: "array" }
-          },
-          counter: {
-            anyOf: [
-              {
-                type: "object",
-                properties: {
-                  name: { type: "string" },
-                  keys: {
-                    type: "array",
-                    items: { type: "array" }
-                  }
-                },
-                required: ["name", "keys"]
-              },
-              { type: "null" }
-            ]
-          },
-          sky: {
-            type: "array",
-            items: {
-              type: "array",
-              items: [{ type: "number" }, { type: "number" }]
-            }
-          },
+          labels: { type: "array", items: { type: "array" } },
+          counter: { type: "object" },
+          sky: { type: "array", items: { type: "array" } },
           chars: {
             type: "array",
             items: {
@@ -81,7 +58,7 @@ const TIMELINE_SCHEMA = {
               properties: {
                 t: { type: "number" },
                 x: { type: "number" },
-                pose: { type: "string", enum: ["stand", "cross", "armUp", "bow", "reach"] }
+                pose: { type: "string" }
               },
               required: ["t", "x", "pose"]
             }
@@ -102,10 +79,26 @@ module.exports = async (req, res) => {
 
   try {
     const key = process.env.GEMINI_API_KEY;
-    if (!key) return res.status(500).json({ error: "Missing GEMINI_API_KEY in Vercel environment variables." });
+    if (!key) {
+      return res.status(500).json({ error: "Missing GEMINI_API_KEY in Vercel environment variables." });
+    }
 
     const prompt = String((req.body && req.body.prompt) || "").trim().slice(0, 4000);
-    if (!prompt) return res.status(400).json({ error: "Please enter a story prompt." });
+    if (!prompt) {
+      return res.status(400).json({ error: "Please enter a story prompt." });
+    }
+
+    const requestBody = {
+      model: "gemini-3.8-flash",
+      input: SYSTEM + "\n\nUSER STORY REQUEST:\n" + prompt,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: TIMELINE_SCHEMA
+      },
+      store: false,
+      stream: false
+    };
 
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
@@ -113,16 +106,7 @@ module.exports = async (req, res) => {
         "Content-Type": "application/json",
         "x-goog-api-key": key
       },
-      body: JSON.stringify({
-        model: "gemini-3.8-flash",
-        store: false,
-        input: SYSTEM + "\\n\\nUSER STORY REQUEST:\\n" + prompt,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: TIMELINE_SCHEMA
-        }
-      })
+      body: JSON.stringify(requestBody)
     });
 
     const data = await response.json();
@@ -135,11 +119,12 @@ module.exports = async (req, res) => {
 
     const outputText = data.output_text ||
       (Array.isArray(data.steps)
-        ? data.steps.filter(step => step.type === "model_output")
+        ? data.steps
+            .filter(step => step.type === "model_output")
             .flatMap(step => step.content || [])
             .filter(item => item.type === "text")
             .map(item => item.text)
-            .join("\\n")
+            .join("\n")
         : "");
 
     if (!outputText) {
@@ -159,6 +144,8 @@ module.exports = async (req, res) => {
 
     return res.status(200).json({ timeline });
   } catch (error) {
-    return res.status(500).json({ error: error && error.message ? error.message : "Unexpected server error." });
+    return res.status(500).json({
+      error: error && error.message ? error.message : "Unexpected server error."
+    });
   }
 };
