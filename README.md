@@ -2,28 +2,35 @@
 
 A personal browser-based tool that turns text prompts into code-driven 2D animations.
 
-## Goal
+## Current prototype
 
-Describe an animation in plain language, generate a structured scene plan with Gemini, and render it as an editable, playable 2D animation in the browser.
+- Prompt input with starter examples
+- Gemini-powered scene-plan generation
+- SVG scene renderer with simple animated objects
+- Play, pause, replay, and progress display
+- Server-side Gemini API call so the API key is not exposed in browser code
 
-## Planned features
+## Stack
 
-- Prompt-to-scene generation
-- 2D character and object rendering with SVG/Canvas
-- Play, pause, replay, and timeline controls
-- Scene-by-scene editing
-- Export options as the project develops
+- HTML, CSS, and vanilla JavaScript
+- SVG for the 2D scene
+- Vercel serverless function for the Gemini API
+- Gemini API for prompt interpretation
 
-## Initial stack
+## Deploy on Vercel
 
-- HTML, CSS, and JavaScript
-- Gemini API for interpreting prompts and producing scene plans
-- SVG/Canvas for rendering and animation
+1. Import this GitHub repository into Vercel.
+2. In the Vercel project, open **Settings → Environment Variables**.
+3. Add `GEMINI_API_KEY` with your key from [Google AI Studio](https://aistudio.google.com/apikey).
+4. Optionally add `GEMINI_MODEL` to override the default model.
+5. Deploy (or redeploy after adding the environment variable).
 
-## Development status
+Do not put your Gemini API key in `app.js`, `index.html`, or any committed file.
 
-Project setup. The first milestone is a working browser prototype with prompt input, Gemini-generated scene data, and basic animation playback.
+## Local setup
 
-## Run locally
+The frontend can be previewed by serving the repository root with a local static server. To use prompt generation locally, run the project with Vercel's development environment and set `GEMINI_API_KEY` in a local `.env` file. The `.env` file is ignored by Git.
 
-Open `index.html` in a modern browser once the app files have been added. Configure your Gemini API key locally; do not commit API keys to this repository.
+## Current limitations
+
+This is an early proof of concept. Gemini currently creates a structured scene using a small library of vector shapes and motion types. It does not yet generate detailed custom character illustrations, complex multi-shot stories, voice, or MP4 exports. Those are planned improvements.
