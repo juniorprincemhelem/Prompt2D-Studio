@@ -268,6 +268,8 @@ async function requestModel(model, prompt, key, repairContext = null) {
   return timeline;
 }
 
+module.exports.validateInteractions = validateInteractions;
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
