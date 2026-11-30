@@ -28,7 +28,7 @@ Rules:
 - Include enough keyframes to show the requested action.
 - Make panels different perspectives of the same event.
 - Keep labels and captions short, uppercase, and readable.
-- Adapt the story to the simple room-and-character animation engine.`;
+- Adapt the story to the 2D engine and use panel.entities for every important animal, creature, object, or vehicle. Do not turn animals or objects into humans.\n- Each entity: {"id":"pet1","type":"animal|creature|object|vehicle","kind":"dog|cat|bird|fish|butterfly|ant|sofa|clock|backpack|phone|table|chair|bed|lamp|box","x":0.7,"y":0.9,"scale":0.8,"color":"#b88754","pose":"idle","keys":[{"t":0,"x":0.7,"y":0.9,"pose":"idle"},{"t":3,"x":0.5,"y":0.9,"pose":"run"}]}.\n- Entity x and y are normalized 0 to 1 within the panel; y around 0.9 places the entity on the floor. Use keys to animate movement.\n- Add entities only when the story needs them; for animal-led stories, the animal must be an entity, not a human character.`;
 
 const TIMELINE_SCHEMA = {
   type: "object",
@@ -58,6 +58,37 @@ const TIMELINE_SCHEMA = {
             required: ["name", "keys"]
           },
           sky: { type: "array", items: { type: "array" } },
+          entities: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                type: { type: "string", enum: ["animal", "creature", "object", "vehicle"] },
+                kind: { type: "string" },
+                x: { type: "number" },
+                y: { type: "number" },
+                scale: { type: "number" },
+                color: { type: "string" },
+                pose: { type: "string" },
+                keys: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      t: { type: "number" },
+                      x: { type: "number" },
+                      y: { type: "number" },
+                      angle: { type: "number" },
+                      pose: { type: "string" }
+                    },
+                    required: ["t"]
+                  }
+                }
+              },
+              required: ["id", "type", "kind"]
+            }
+          },
           chars: {
             type: "array",
             items: {
