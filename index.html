@@ -4,34 +4,39 @@
 <title>Story Engine</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0d12;--fg:#e8eaf0;--mut:#8a90a0}
+:root{color-scheme:dark;--bg:#0b0e15;--panel:#141925;--line:#283247;--fg:#f3f5fa;--mut:#9ba6ba;--blue:#527cff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
-canvas{max-width:100%;max-height:66vh;background:#000;border-radius:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:720px}
-button{background:#1d2230;color:var(--fg);border:1px solid #333a4d;border-radius:8px;padding:10px 14px;font:inherit}
-button.p{background:#3b6cff;border-color:#3b6cff}
-button.r{background:#c0392b;border-color:#c0392b}
-textarea,input{width:100%;background:#12151d;color:var(--fg);border:1px solid #2a3040;border-radius:8px;padding:8px;font:13px ui-monospace,monospace}
-textarea{height:170px}
-#st{color:var(--mut);font-size:13px;width:100%;max-width:720px}
+body{margin:0;background:radial-gradient(ellipse at top,#172033 0%,#0b0e15 55%);color:var(--fg);font:15px system-ui,sans-serif;padding:18px 14px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+header,.section,.toolbar,#st{width:100%;max-width:760px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--mut);font-size:13px}
+.preview{width:100%;max-width:760px;display:flex;justify-content:center;align-items:center;background:#080b11;border:1px solid var(--line);border-radius:16px;padding:12px;min-height:180px}
+canvas{display:block;width:min(100%,420px);height:auto;max-height:none;background:#000;border-radius:8px;box-shadow:0 12px 36px #0008}
+.toolbar,.section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;width:100%}
+label,.field-label{font-size:13px;color:var(--mut);font-weight:600}
+select{background:#0e1420;color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+button{background:#202a3c;color:var(--fg);border:1px solid #35435d;border-radius:10px;padding:11px 15px;font:600 14px system-ui;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}button.p{background:var(--blue);border-color:var(--blue);color:white}button.r{background:#b9473e;border-color:#b9473e}
+textarea,input{width:100%;background:#0d1320;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px system-ui;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--blue)}
+#prompt{min-height:112px;resize:vertical}#json{height:190px;font:12px ui-monospace,monospace}
+#st{font-size:13px;color:var(--mut);padding:2px 4px;min-height:20px}#st.busy{color:#f5c66b}#st.ok{color:#75d6a1}#st.error{color:#ff827d}
+.hint{font-size:12px;color:var(--mut);margin:7px 0 0}
+@media(max-width:480px){body{padding:14px 10px 28px;gap:11px}.preview{padding:8px;min-height:120px}canvas{width:min(100%,360px)}.toolbar,.section{padding:12px}.toolbar button{flex:1}}
 </style></head><body>
-<canvas id="cv"></canvas>
-<div class="row"><label for="aspect">Format</label><select id="aspect" style="width:auto;background:#12151d;color:#e8eaf0;padding:9px;border-radius:8px"><option value="9:16">Portrait 9:16</option><option value="16:9">Landscape 16:9</option></select></div>
-<div class="row">
-  <button class="p" id="play">Play</button>
-  <button class="r" id="rec">Record video</button>
-</div>
-<div id="st">Ready.</div>
-<div class="row"><input id="prompt" placeholder="Describe a story, e.g. three friends hear the same alarm"><button id="gen">Generate with Gemini</button></div>
-<div class="row"><textarea id="json" spellcheck="false"></textarea><button id="apply">Apply JSON</button></div>
+<header><h1>Prompt2D Studio</h1><p>Turn a story idea into an animated 2D scene.</p></header>
+<div class="preview"><canvas id="cv"></canvas></div>
+<div class="toolbar"><label for="aspect">VIDEO FORMAT</label><select id="aspect"><option value="9:16">Portrait · 9:16</option><option value="16:9">Landscape · 16:9</option></select><button class="p" id="play">▶ Play</button><button class="r" id="rec">● Record video</button></div>
+<div id="st" class="ok" role="status" aria-live="polite">Ready · Choose a story to begin.</div>
+<section class="section"><div class="field-label">1. STORY IDEA</div><textarea id="prompt" placeholder="Describe what happens. Example: A young man enters a room carrying a backpack..."></textarea><div class="row" style="margin-top:10px"><button class="p" id="gen" style="width:100%">✨ Generate with Gemini</button></div><p class="hint">Generation can take a little time. The status above will show when Gemini is working or finished.</p></section>
+<section class="section"><div class="field-label">2. STORY JSON (ADVANCED)</div><textarea id="json" spellcheck="false" aria-label="Story JSON"></textarea><div class="row" style="margin-top:10px"><button id="apply">Apply JSON</button></div></section>
 <script>
+const $=id=>document.getElementById(id),say=s=>{$('st').textContent=s;$('st').className='';$('st').classList.add(s.startsWith('Asking')||s.startsWith('Generating')?'busy':s.startsWith('Story ready')||s.startsWith('Applied')||s.startsWith('Playing')||s.startsWith('Done')?'ok':s.includes('failed')||s.startsWith('JSON problem')?'error':'')};
 let W=720,H=1280;const D=Math.PI/180,PX='"Press Start 2P",monospace';
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 function setAspect(v){W=v==='16:9'?1280:720;H=v==='16:9'?720:1280;cv.width=W;cv.height=H;cv.style.aspectRatio=W+'/'+H;render(0)}
 $('aspect').value='9:16';$('aspect').onchange=()=>setAspect($('aspect').value);
-const $=id=>document.getElementById(id),say=s=>$('st').textContent=s;
-
 /* ---------- sample timeline (JSON) ---------- */
 const SAMPLE={title:"SAME ADHAN. 3 BROTHERS.",duration:13,
 outro:{t:10,text:"YOU HEAR THE CALL? ANSWER IT."},
@@ -490,13 +495,16 @@ $('rec').onclick=()=>{
   rec.start();say('Recording… keep this tab open.');play(()=>setTimeout(()=>rec.stop(),300));
 };
 $('gen').onclick=async()=>{
-  const prompt=$('prompt').value.trim();if(!prompt){say('Type a story idea first.');return}
-  say('Asking Gemini…');
+  const prompt=$('prompt').value.trim();if(!prompt){say('Type a story idea first.');$('prompt').focus();return}
+  const btn=$('gen');btn.disabled=true;btn.textContent='⏳ Generating…';say('Asking Gemini… Your story is being generated. Please wait.');
   try{
-    const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
-    const d=await r.json();if(!r.ok)throw Error(d.error||r.status);
-    $('json').value=JSON.stringify(d.timeline,null,1);if(load()){render(0);say('Story ready. Press Play.')}
-  }catch(e){say('Gemini failed: '+e.message+' (needs the Vercel deploy and GEMINI_API_KEY)')}
+    const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspect:$('aspect').value})});
+    const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+    if(!d.timeline)throw Error('Gemini returned no timeline. Please try again.');
+    $('json').value=JSON.stringify(d.timeline,null,1);
+    if(load()){render(0);say('Story ready · Press Play to preview.');}
+  }catch(e){say('Generation failed: '+e.message+'. You can try again.')}
+  finally{btn.disabled=false;btn.textContent='✨ Generate with Gemini'}
 };
 (document.fonts?document.fonts.load('16px "Press Start 2P"'):Promise.resolve()).finally(()=>render(6));
 </script></body></html>
