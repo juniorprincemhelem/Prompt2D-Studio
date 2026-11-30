@@ -131,7 +131,7 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle.",
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven.",
   "entityTypes": {
     "human": {
       "rigs": [
@@ -351,6 +351,40 @@
         "vehicle",
         "environment"
       ]
+    }
+  },
+  "interactions": {
+    "propKeyframes": {
+      "fields": [
+        "t",
+        "x",
+        "y",
+        "angle",
+        "pose"
+      ],
+      "description": "Interpolate prop position, rotation and pose over time."
+    },
+    "pickup": {
+      "fields": [
+        "attachedToCharacter",
+        "attachAt"
+      ],
+      "description": "Attach a phone or backpack to the character while the pickup interval is active."
+    },
+    "drop": {
+      "fields": [
+        "releaseAt",
+        "releaseX",
+        "releaseY"
+      ],
+      "description": "Release the prop and move it to its landing position."
+    },
+    "door": {
+      "kind": "door",
+      "description": "Animate the door angle from closed to open and back."
+    },
+    "seating": {
+      "description": "Place the character over a chair or sofa and transition to the sit pose."
     }
   }
 }
