@@ -101,6 +101,86 @@ function person(x,fy,P,mv,ph,dir,sc){
   g.restore();
 }
 
+/* ---------- general entities: animals and objects ---------- */
+function entityAt(e,t){
+  const frames=(e.keys&&e.keys.length?e.keys:[{t:0,x:e.x??.5,y:e.y??.78,pose:e.pose||"idle"}]).slice().sort((a,b)=>a.t-b.t);
+  let a=frames[0],b=frames[0],u=0;
+  if(t>=frames[frames.length-1].t)a=b=frames[frames.length-1];
+  else for(let i=0;i<frames.length-1;i++)if(t>=frames[i].t&&t<frames[i+1].t){a=frames[i];b=frames[i+1];u=ease((t-a.t)/(b.t-a.t));break}
+  return{x:(a.x??e.x??.5)+((b.x??a.x??e.x??.5)-(a.x??e.x??.5))*u,
+    y:(a.y??e.y??.78)+((b.y??a.y??e.y??.78)-(a.y??e.y??.78))*u,
+    angle:(a.angle??0)+((b.angle??a.angle??0)-(a.angle??0))*u,
+    pose:u<.5?(a.pose||e.pose||"idle"):(b.pose||e.pose||"idle")};
+}
+function drawAnimal(e,t,baseY,scale){
+  const q=entityAt(e,t),kind=(e.kind||e.species||"dog").toLowerCase(),sc=(e.scale||.8)*scale;
+  const x=q.x*W,y=baseY+(q.y-.9)*220*scale;
+  g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
+  const fur=e.color||((kind==="cat")?"#b8a18a":"#b88754");
+  g.lineCap="round";g.lineJoin="round";g.strokeStyle=fur;g.fillStyle=fur;
+  if(["bird","parrot","pigeon","duck"].includes(kind)){
+    g.beginPath();g.ellipse(0,-28,27,19,0,0,7);g.fill();
+    g.beginPath();g.arc(20,-49,15,0,7);g.fill();
+    g.fillStyle="#e7b34b";g.beginPath();g.moveTo(32,-49);g.lineTo(49,-44);g.lineTo(32,-39);g.fill();
+    g.strokeStyle=fur;g.lineWidth=7;g.beginPath();g.moveTo(-10,-18);g.lineTo(-12,0);g.moveTo(7,-18);g.lineTo(9,0);g.stroke();
+    g.fillStyle="#171923";g.beginPath();g.arc(24,-53,2.5,0,7);g.fill();
+    g.strokeStyle=fur;g.lineWidth=8;g.beginPath();g.moveTo(-15,-31);g.quadraticCurveTo(-38,-45,-42,-26);g.stroke();
+  }else if(["fish"].includes(kind)){
+    g.beginPath();g.ellipse(0,-27,36,19,0,0,7);g.fill();
+    g.beginPath();g.moveTo(-34,-27);g.lineTo(-55,-44);g.lineTo(-55,-10);g.closePath();g.fill();
+    g.fillStyle="#171923";g.beginPath();g.arc(22,-31,3,0,7);g.fill();
+  }else if(["butterfly","bee","ant","insect"].includes(kind)){
+    g.fillStyle="rgba(210,220,255,.65)";
+    g.beginPath();g.ellipse(-12,-43,13,22,-.5,0,7);g.ellipse(13,-43,13,22,.5,0,7);g.fill();
+    g.fillStyle=fur;g.beginPath();g.ellipse(0,-27,7,24,0,0,7);g.arc(0,-52,9,0,7);g.fill();
+    g.strokeStyle=fur;g.lineWidth=3;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(0,-18);g.lineTo(i*13,-3);g.stroke()}
+    g.beginPath();g.moveTo(-4,-59);g.quadraticCurveTo(-15,-73,-18,-65);g.moveTo(4,-59);g.quadraticCurveTo(15,-73,18,-65);g.stroke();
+  }else{
+    // Quadruped body, head, tail and four articulated-looking legs.
+    g.beginPath();g.ellipse(-2,-31,39,21,0,0,7);g.fill();
+    g.beginPath();g.arc(34,-47,17,0,7);g.fill();
+    if(kind==="cat"){g.beginPath();g.moveTo(23,-58);g.lineTo(25,-79);g.lineTo(37,-61);g.moveTo(39,-61);g.lineTo(52,-78);g.lineTo(51,-54);g.fill()}
+    else {g.beginPath();g.ellipse(47,-39,12,8,.2,0,7);g.fill()}
+    g.strokeStyle=fur;g.lineWidth=8;
+    const step=q.pose==="run"?Math.sin(t*13)*8:Math.sin(t*5)*2;
+    for(const lx of [-25,20])for(const side of [-1,1]){g.beginPath();g.moveTo(lx,-19);g.lineTo(lx+side*step,-2);g.stroke()}
+    g.beginPath();g.moveTo(-37,-35);g.quadraticCurveTo(-59,-43,-59,-60);g.stroke();
+    g.fillStyle="#171923";g.beginPath();g.arc(40,-51,2.5,0,7);g.fill();
+    if(kind==="cat"){g.strokeStyle="#33251e";g.lineWidth=1.5;g.beginPath();g.moveTo(49,-38);g.lineTo(66,-42);g.moveTo(49,-36);g.lineTo(66,-33);g.stroke()}
+  }
+  g.restore();
+}
+function drawObject(e,t,baseY,scale){
+  const q=entityAt(e,t),kind=(e.kind||e.typeName||"box").toLowerCase(),sc=(e.scale||1)*scale;
+  const x=q.x*W,y=baseY+(q.y-.9)*220*scale;
+  g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
+  const c=e.color||"#80614b";g.fillStyle=c;g.strokeStyle="#241d1b";g.lineWidth=4;
+  if(kind==="sofa"||kind==="couch"){
+    g.fillRect(-62,-55,124,43);g.fillRect(-68,-25,136,25);g.fillRect(-75,-48,17,45);g.fillRect(58,-48,17,45);
+    g.fillStyle="#b58a68";g.fillRect(-56,-50,112,18);g.fillRect(-58,-20,116,13);
+  }else if(kind==="clock"){
+    g.fillStyle="#d9c7a2";g.beginPath();g.arc(0,-38,30,0,7);g.fill();g.stroke();
+    g.strokeStyle="#30251e";g.lineWidth=3;g.beginPath();g.moveTo(0,-38);g.lineTo(0,-58);g.moveTo(0,-38);g.lineTo(15,-30);g.stroke();
+  }else if(kind==="backpack"){
+    g.fillRect(-27,-58,54,58);g.strokeRect(-27,-58,54,58);g.fillStyle="#c18a48";g.fillRect(-20,-35,40,22);
+    g.strokeStyle="#c18a48";g.lineWidth=5;g.beginPath();g.arc(0,-58,12,Math.PI,0);g.stroke();
+  }else if(kind==="phone"){
+    g.fillStyle="#242b38";g.beginPath();g.roundRect(-17,-39,34,39,5);g.fill();g.stroke();
+    g.fillStyle="#7fa6d8";g.fillRect(-12,-33,24,27);
+  }else if(kind==="table"){
+    g.fillRect(-58,-44,116,9);g.fillRect(-48,-35,8,35);g.fillRect(40,-35,8,35);
+  }else if(kind==="chair"){
+    g.fillRect(-30,-54,60,9);g.fillRect(-30,-45,9,45);g.fillRect(21,-45,9,45);g.fillRect(-30,-75,9,30);g.fillRect(21,-75,9,30);
+  }else if(kind==="bed"){
+    g.fillRect(-70,-35,140,35);g.fillStyle="#d7d9df";g.fillRect(-65,-55,48,20);g.fillRect(-12,-33,77,30);
+  }else if(kind==="lamp"){
+    g.strokeStyle="#b9a27a";g.lineWidth=6;g.beginPath();g.moveTo(0,0);g.lineTo(0,-55);g.stroke();g.fillStyle="#e8c887";g.beginPath();g.moveTo(-23,-55);g.lineTo(-14,-82);g.lineTo(14,-82);g.lineTo(23,-55);g.closePath();g.fill();
+  }else{
+    g.fillRect(-30,-45,60,45);g.strokeRect(-30,-45,60,45);
+  }
+  g.restore();
+}
+
 /* ---------- drawing: room ---------- */
 function room(y0,h,sky,sc){
   g.save();g.beginPath();g.rect(0,y0,W,h);g.clip();
@@ -167,6 +247,11 @@ function render(t){
     // idle breathing
     const br=Math.sin(t*2.2+i)*1.2,pp={...c.p,lean:c.p.lean+br*.6};
     person(c.x*W,y0+ph*.9,pp,mv,c.x*W/26,dirs[i]||1,sc);
+    // Render non-human entities in the same panel timeline.
+    (p.entities||[]).forEach(e=>{
+      if(e.type==="animal"||e.type==="creature")drawAnimal(e,t,y0+ph*.9,sc);
+      else if(e.type==="object"||e.type==="vehicle")drawObject(e,t,y0+ph*.9,sc);
+    });
     // label
     let lab='';(p.labels||[]).forEach(l=>{if(t>=l[0])lab=l[1]});
     if(lab)pill(W/2-125,y0+14,250,38,lab,`13px ${PX}`,'#fff',0);
