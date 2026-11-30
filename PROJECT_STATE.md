@@ -1,0 +1,162 @@
+# Prompt2D Studio — Project State
+
+> This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
+
+**Last updated:** 2026-11-30  
+**Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
+**Production app:** https://prompt2d-studio.vercel.app  
+**Current branch:** main  
+**Latest known commit:** `6387df68a5b01e008eb1afb9c74d7a5a7b1adfb7`  
+**Latest known production deployment:** READY — deployment `dpl_HLAzpwRq9v9PQrzXLCJEP3wUyCXx`
+
+## 1. Product vision
+
+Prompt2D Studio is a general-purpose, browser-based, text-to-2D animation studio. It must animate **everything**, not only stick figures or people:
+
+- Humans and humanoid characters
+- Animals: quadrupeds, birds, fish, insects, snakes and other species
+- Fantasy creatures, monsters and aliens
+- Static, movable and articulated objects/props
+- Vehicles
+- Environmental effects such as rain, fire, smoke and particles
+
+Use an appropriate procedural rig and movement model for each entity. Never force an animal into a human skeleton. The current renderer is stylized, hand-drawn Canvas artwork with procedural motion; it is not a full skeletal animation package or physics engine. Be honest about that distinction.
+
+The app must support both:
+- Portrait 9:16 — 720 × 1280
+- Landscape 16:9 — 1280 × 720
+
+The user wants the assistant to implement changes directly in this GitHub repository and deploy them, not merely provide manual instructions. Work one feature at a time and keep the user informed concisely.
+
+## 2. Stack and architecture
+
+- Frontend: `index.html`, vanilla JavaScript, HTML and CSS.
+- Renderer: HTML Canvas 2D with procedural drawing and animation.
+- Story generation: Gemini through `api/gemini.js`.
+- Hosting/deployment: Vercel, GitHub main branch.
+- Secret: `GEMINI_API_KEY` is configured in Vercel environments. Never expose it or ask the user to paste it into chat or committed source.
+- Timeline format/specification: `engine-spec.json`.
+
+## 3. Implemented features
+
+### App and output
+- Canvas animation preview, Play and Record video controls.
+- Portrait 9:16 and Landscape 16:9 format selector.
+- Gemini story prompt generation and JSON timeline application.
+- Server-side Gemini request; API key is not placed in browser code.
+- Gemini model fallback and retry for temporary capacity errors.
+
+### Humanoid animation
+- Procedural walk/run with alternating arms and legs, body bounce, hand/foot details.
+- Poses include stand, cross, armUp, bow, reach, sit, kneel and lieDown.
+- Facial expressions: neutral, happy, sad, angry, surprised, sleepy and scared.
+- Basic two-link grounded foot placement to reduce vertical drift. Not full terrain-aware IK.
+
+### Animals and creatures
+- Quadruped gait with four independently phased legs, paw details, body bounce and tail movement.
+- Birds: wing flapping in flight, folded wings at rest, body bob and basic perching feet.
+- Fish: side-to-side tail propulsion, fin movement, swimming bob and bubbles.
+- Insects: wing flapping for butterflies/bees, crawling and leg motion for ants.
+- Snakes: travelling body wave, head movement and occasional tongue flick.
+- Species-specific motion guidance in the Gemini prompt/specification. These remain stylized procedural rigs.
+
+### Props and interactions
+- Object x/y/angle keyframe animation.
+- Hand attachment using `attachedToCharacter:true`, `attachHand:"front"|"back"`, `attachAt`, and release fields `releaseAt`, `releaseX`, `releaseY`.
+- Articulated doors, cabinet/cupboard doors, drawers/drawer units and box lids:
+  - Door: angle keyframes, hinged at left edge.
+  - Cabinet/cupboard: `open` from 0 to 1.
+  - Drawer/drawer_unit: `slide` from 0 to 1.
+  - Box: `lid` from 0 to 1.
+- Character-to-object interaction metadata lives on the object entity root:
+  - `interaction`: open, close, pull, push, place, pickup
+  - `interactionStart`, `interactionEnd`
+- Renderer can steer the character's front arm/hand toward an interaction target.
+- Object movement/mechanism must still be animated with its own keyframes. Interaction metadata alone does not physically move the prop.
+- Server-side generated timeline validation checks supported action, time window, object target, required attachment/release fields and mechanism/movement keyframes.
+- Current reach and contact are approximate 2D positioning, not collision-aware IK or finger-level gripping.
+
+## 4. Key files
+
+| File | Responsibility |
+|---|---|
+| `index.html` | Entire browser UI, Canvas renderer, animation timeline playback, recording and frontend Gemini request |
+| `api/gemini.js` | Gemini API call, output parsing, timeline schema and generated interaction validation |
+| `engine-spec.json` | Animation engine capabilities, timeline/entity schema, behavior and interaction documentation |
+| `README.md` | Basic repository overview and setup instructions |
+
+Before editing, fetch the latest file from GitHub and use its current SHA for updates. Do not work from an old chat copy if the repository has changed.
+
+## 5. Latest completed change
+
+**Commit:** `6387df68a5b01e008eb1afb9c74d7a5a7b1adfb7`  
+**Message:** Fix app startup and redesign mobile controls.
+
+The user reported a poor mobile layout, a black preview, unclear Gemini generation feedback and a preview that looked landscape after selecting portrait. Investigation found a frontend initialization-order bug: the script accessed the `$` helper before it was initialized. The latest commit moves helper initialization before the first use.
+
+The same commit:
+- Reworked mobile layout into a clearer header, preview, toolbar, story input and advanced JSON sections.
+- Changed the story prompt to a multi-line textarea.
+- Added visible busy/success/error status styling.
+- Disables the Generate button while a request is in progress and restores it afterward.
+- Sends the selected aspect value with the Gemini request.
+- Uses responsive canvas sizing so the intrinsic portrait/landscape aspect ratio is preserved.
+
+**Deployment:** `dpl_HLAzpwRq9v9PQrzXLCJEP3wUyCXx` was checked and reported READY. Production alias: https://prompt2d-studio.vercel.app.
+
+**Important:** The user has not yet confirmed the new interface and generation flow work on their phone. Do not mark the UI/Gemini flow as user-tested until they report the result.
+
+## 6. Current testing status
+
+Not yet fully tested end-to-end by the user.
+
+Required first test:
+1. Open the production URL and refresh.
+2. Confirm portrait selector displays a vertical canvas.
+3. Enter a short story and press Generate with Gemini.
+4. Confirm the button changes to a generating/loading state and the status text updates.
+5. Confirm a timeline appears and the app says the story is ready.
+6. Press Play and check the animation.
+7. Switch to Landscape 16:9 and confirm the canvas becomes horizontal.
+8. Record a short video and verify the recording/export works.
+
+Then test more complex scenes:
+- Human opens a door, enters, closes it, places a backpack and sits.
+- Dog approaches and wags its tail.
+- Bird flies, fish swims, insect crawls.
+- Drawer slides, cabinet door opens and box lid opens.
+- Pickup/place and push/pull interactions.
+
+Record actual results, device/browser, errors and fixes here. Do not claim a feature is working merely because code exists.
+
+## 7. Known limitations and future work
+
+- Stylized procedural drawing, not detailed custom illustration or full skeletal animation.
+- No full rigid-body physics, collision detection or terrain-aware foot locking.
+- Hand contact, grip and interaction target positions are approximate.
+- Push/pull body mechanics were identified as the next animation improvement, but have **not yet been completed**.
+- Need broader end-to-end testing of Gemini generation, timeline rendering, both aspect ratios and video recording.
+- README still contains outdated early-prototype descriptions and should be refreshed when practical.
+
+## 8. Exact next step
+
+**First, get the user's confirmation on the latest mobile UI fix and test Gemini generation.** Do not add more animation features until the basic generation → preview → playback path is verified.
+
+If that passes, resume the animation roadmap with visible character body mechanics for pushing and pulling objects (body lean, bracing and recoil), while keeping the current approximate interaction-hand targeting. Then update this document and deploy.
+
+## 9. Handoff rules for every future session
+
+At the beginning of a new session:
+1. Read this `PROJECT_STATE.md` first.
+2. Check the latest GitHub commit and production deployment state; this file may be stale if a deployment happened after it was updated.
+3. Fetch the actual current source files before editing.
+4. Continue from the exact next step in section 8 unless the user changes priorities.
+
+After every completed feature, bug fix or meaningful test:
+1. Update the implemented feature list and key technical details.
+2. Update known limitations and testing status.
+3. Record the commit SHA, commit message and deployment status/URL.
+4. Set the next exact task.
+5. Commit the state-file update to GitHub.
+
+Never claim READY without checking Vercel. Never claim tested without a real test result. Never expose secrets. Preserve the general-purpose vision: humans, animals, creatures, objects, vehicles and environmental elements.
