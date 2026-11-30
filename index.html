@@ -85,6 +85,14 @@ function limb(x,y,a,b,l1,l2,w,col){
   const x2=x1+Math.sin((a+b)*D)*l2,y2=y1+Math.cos((a+b)*D)*l2;
   g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x1,y1);g.lineTo(x2,y2);g.stroke();
 }
+function groundedLeg(hipX,hipY,footX,footY,bend,col){
+  const dx=footX-hipX,dy=footY-hipY,d=Math.max(1,Math.hypot(dx,dy));
+  const l1=44,l2=44,reach=clamp(d,2,87),along=(l1*l1-l2*l2+reach*reach)/(2*reach);
+  const perp=Math.sqrt(Math.max(0,l1*l1-along*along)),ux=dx/d,uy=dy/d;
+  const kx=hipX+ux*along-uy*perp*bend,ky=hipY+uy*along+ux*perp*bend;
+  g.strokeStyle=col;g.lineWidth=15;g.lineCap='round';g.beginPath();g.moveTo(hipX,hipY);g.lineTo(kx,ky);g.lineTo(footX,footY);g.stroke();
+  g.fillStyle=col;g.beginPath();g.roundRect(footX-10,footY-4,22,8,4);g.fill();
+}
 function person(x,fy,P,mv,ph,dir,sc){
   g.save();g.translate(x,fy);g.scale(dir*sc,sc);
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,0,28,6,0,0,7);g.fill();
@@ -93,8 +101,10 @@ function person(x,fy,P,mv,ph,dir,sc){
   const moving=clamp(mv,0,1),stride=Math.sin(ph*1.8),bounce=Math.abs(stride)*4*moving;
   const hip=(P.hip??-86)-bounce,sw=stride*30*moving,L=P.lean*D;
   const walk=moving*(P.hip<-70?1:0);
-  limb(0,hip,(P.l1??-7)-sw,(P.l1b??-8)-walk*18,42,42,15,'#9aa1b4'); // back leg
-  limb(0,hip,(P.l2??7)+sw,(P.l2b??8)+walk*18,42,42,15,'#f1f3f8');  // front leg
+  // Two-link leg solving keeps both shoes on the ground line instead of drifting vertically.
+  const step=12+stride*10*moving;
+  groundedLeg(0,hip,-step,-2,-1,'#9aa1b4');
+  groundedLeg(0,hip,step,-2,1,'#f1f3f8');
   const sx=Math.sin(L)*48,sy=hip-Math.cos(L)*48,tx=Math.sin(L)*58,ty=hip-Math.cos(L)*58;
   limb(sx,sy,P.a2-sw*.55,P.b2,30,28,12,'#9aa1b4');      // back arm
   g.strokeStyle='#6a4a3c';g.lineWidth=22;g.beginPath();g.moveTo(0,hip);g.lineTo(tx,ty);g.stroke(); // vest
