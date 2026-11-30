@@ -2,13 +2,13 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (humanoid articulated leg rig and push/pull body mechanics)  
+**Last updated:** 2026-11-30 (interaction validation hardening)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commits:** `239a88bb7a0eecddc2e08513119f257941e80da2` (push/pull body mechanics), `21f87398e9b03d8a87e8bce7da1c7c1a4ef3e16d` (engine spec); leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
+**Latest application-code commits:** `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849` (interaction validation hardening); push/pull body mechanics: `239a88bb7a0eecddc2e08513119f257941e80da2`; leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
-**Latest known production deployment:** `dpl_2nFQThthbefm2AffuiVJh1B2REKe` confirmed READY with production alias `https://prompt2d-studio.vercel.app` before the leg-rig change. Leg-rig and push/pull commits are awaiting deployment verification.
+**Latest known production deployment:** `dpl_2nFQThthbefm2AffuiVJh1B2REKe` confirmed READY with production alias `https://prompt2d-studio.vercel.app` before the leg-rig change. Leg-rig, push/pull and interaction-validation commits are awaiting deployment verification.
 
 ## 1. Product vision
 
@@ -145,6 +145,12 @@ The same commit:
 
 **Important:** The user has not yet confirmed the new interface and generation flow work on their phone. Do not mark the UI/Gemini flow as user-tested until they report the result.
 
+**Interaction validation hardening (new):**
+- Added a strict numeric-value helper so `null`, `undefined` and empty strings cannot masquerade as valid zero-valued interaction timestamps, attachment/release coordinates or prop keyframes.
+- This closes a validation edge case where `Number(null)` and `Number("")` evaluate to zero.
+- API commit: `7f4d3b489a8ba7f33ab335c5d3c1f5067c7fc849`.
+- Not yet exercised with malformed/generated payload tests.
+
 ## 6. Current testing status
 
 Latest code fixes are deployed through the main branch when Vercel confirms a ready deployment. Pending user verification on their Android device: generate a multi-action story, check that scenes play in order, record, and confirm the downloaded WebM/MP4 is non-empty and playable.
@@ -182,7 +188,7 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 
 ## 8. Exact next step
 
-**Verify arm, leg and push/pull body mechanics in a generated interaction story, then continue general rig architecture.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
+**Add automated interaction validation tests and a Gemini timeline coverage/repair pass; then verify arm, leg and push/pull mechanics in a generated story.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
 
 ## 9. Handoff rules for every future session
 
