@@ -32,7 +32,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--blue)}
 <section class="section"><div class="field-label">1. STORY IDEA</div><textarea id="prompt" placeholder="Describe what happens. Example: A young man enters a room carrying a backpack..."></textarea><div class="row" style="margin-top:10px"><button class="p" id="gen" style="width:100%">✨ Generate with Gemini</button></div><p class="hint">Generation can take a little time. The status above will show when Gemini is working or finished.</p></section>
 <section class="section"><div class="field-label">2. STORY JSON (ADVANCED)</div><textarea id="json" spellcheck="false" aria-label="Story JSON"></textarea><div class="row" style="margin-top:10px"><button id="apply">Apply JSON</button></div></section>
 <script>
-const $=id=>document.getElementById(id),say=s=>{$('st').textContent=s;$('st').className='';$('st').classList.add(s.startsWith('Asking')||s.startsWith('Generating')?'busy':s.startsWith('Story ready')||s.startsWith('Applied')||s.startsWith('Playing')||s.startsWith('Done')?'ok':s.includes('failed')||s.startsWith('JSON problem')?'error':'')};
+const $=id=>document.getElementById(id),say=s=>{$('st').textContent=s;const st=$('st');st.className='';const state=s.startsWith('Asking')||s.startsWith('Generating')||s.startsWith('Recording')||s.startsWith('Finalizing')?'busy':s.startsWith('Story ready')||s.startsWith('Applied')||s.startsWith('Playing')||s.startsWith('Done')||s.startsWith('Video created')?'ok':/failed|error|problem|unavailable|cannot/i.test(s)?'error':'';if(state)st.classList.add(state)};
 let W=720,H=1280;const D=Math.PI/180,PX='"Press Start 2P",monospace';
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 function setAspect(v){W=v==='16:9'?1280:720;H=v==='16:9'?720:1280;cv.width=W;cv.height=H;cv.style.aspectRatio=W+'/'+H;render(0)}
@@ -500,13 +500,15 @@ $('rec').onclick=()=>{
     rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:5e6});
     rec.onerror=e=>{
       cancelAnimationFrame(raf);
-      say('Recording failed: '+(e.error&&e.error.message||'the browser recorder stopped unexpectedly')+'. Try Chrome and keep this tab open.');
+      stream.getTracks().forEach(track=>track.stop());
+      $('rec').disabled=false;$('rec').textContent='● Record video';
+      say('Recording failed: '+(e.error&&e.error.message||'the browser recorder stopped unexpectedly')+'. Try again in Chrome.');
     };
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     rec.onstop=()=>{
       stream.getTracks().forEach(track=>track.stop());
       const blob=new Blob(chunks,{type:mt});
-      if(!blob.size){say('Recording finished but the browser produced an empty video. Try Chrome and record again.');return}
+      if(!blob.size){$('rec').disabled=false;$('rec').textContent='● Record video';say('Recording finished but the browser produced an empty video. Try Chrome and record again.');return}
       const ext=mt.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(blob),link=document.createElement('a');
       link.href=url;link.download='prompt2d-story.'+ext;document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
