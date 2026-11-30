@@ -115,7 +115,7 @@ function entityAt(e,t){
 function drawAnimal(e,t,baseY,scale){
   const q=entityAt(e,t),kind=(e.kind||e.species||"dog").toLowerCase(),pose=(q.pose||"idle").toLowerCase();
   const sc=(e.scale||.8)*scale,phase=t*(pose==="run"?15:pose==="walk"?7:3.5);
-  const gait=(pose==="run"?1:pose==="walk"?.55:pose==="crawl"?.35:0);
+  const gait=(pose==="run"?1:pose==="walk"?0.55:pose==="crawl"?0.35:0);
   const jump=pose==="jump"?Math.abs(Math.sin(t*5))*30:0;
   const x=q.x*W,y=baseY+(q.y-.9)*220*scale-jump*scale;
   g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
