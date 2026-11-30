@@ -73,10 +73,10 @@ function charAt(chars,t){
     else if(tt>chars[0].t)for(let i=0;i<chars.length-1;i++)if(tt<chars[i+1].t){a=chars[i];b=chars[i+1];u=ease((tt-a.t)/(b.t-a.t));break}
     const pa=POSE[a.pose]||POSE.stand,pb=POSE[b.pose]||POSE.stand,p={};
     for(const k in pa)p[k]=pa[k]+(pb[k]-pa[k])*u;
-    return{x:a.x+(b.x-a.x)*u,p};
+    return{x:a.x+(b.x-a.x)*u,p,expression:u<.5?(a.expression||'neutral'):(b.expression||a.expression||'neutral')};
   };
   const c=f(t),n=f(t+.05);
-  return{x:c.x,p:c.p,dx:(n.x-c.x)/.05};
+  return{x:c.x,p:{...c.p,expression:c.expression},dx:(n.x-c.x)/.05};
 }
 
 /* ---------- drawing: character ---------- */
@@ -102,7 +102,26 @@ function person(x,fy,P,mv,ph,dir,sc){
   const hl=(P.lean+P.head)*D,hxp=tx+Math.sin(hl)*21,hyp=ty-Math.cos(hl)*21;
   g.fillStyle='#e8c5a7';g.beginPath();g.arc(sx+Math.sin((P.a1+P.b1)*D)*58,sy+Math.cos((P.a1+P.b1)*D)*58,5,0,7);g.fill();
   g.fillStyle='#f4f6fa';g.beginPath();g.arc(hxp,hyp,17,0,7);g.fill();
-  g.shadowBlur=0;g.fillStyle='#2a2d38';g.beginPath();g.arc(hxp+7,hyp-1,1.8,0,7);g.fill();
+  g.shadowBlur=0;
+  const ex=P.expression||'neutral',eyeY=hyp-2;
+  g.strokeStyle='#49352f';g.fillStyle='#302a2b';g.lineWidth=2.2;
+  for(const side of [-1,1]){
+    const exx=hxp+side*6;
+    if(ex==='sleepy'||ex==='sad'){g.beginPath();g.moveTo(exx-2,eyeY);g.lineTo(exx+2,eyeY+1);g.stroke()}
+    else{g.beginPath();g.arc(exx,eyeY,(ex==='surprised'||ex==='scared')?2.6:1.8,0,7);g.fill()}
+    g.beginPath();
+    if(ex==='angry'||ex==='scared'){g.moveTo(exx-4,eyeY-6);g.lineTo(exx+3,eyeY-4)}
+    else if(ex==='sad'){g.moveTo(exx-4,eyeY-4);g.lineTo(exx+3,eyeY-6)}
+    else{g.moveTo(exx-3,eyeY-5);g.lineTo(exx+3,eyeY-5)}
+    g.stroke();
+  }
+  g.beginPath();
+  if(ex==='happy'){g.arc(hxp,hyp+5,5,Math.PI,0);g.stroke()}
+  else if(ex==='sad'){g.moveTo(hxp-4,hyp+7);g.quadraticCurveTo(hxp,hyp+2,hxp+4,hyp+7);g.stroke()}
+  else if(ex==='angry'){g.moveTo(hxp-4,hyp+7);g.lineTo(hxp+4,hyp+7);g.stroke()}
+  else if(ex==='surprised'||ex==='scared'){g.ellipse(hxp,hyp+7,2.8,4,0,0,7);g.stroke()}
+  else if(ex==='sleepy'){g.moveTo(hxp-4,hyp+7);g.quadraticCurveTo(hxp,hyp+4,hxp+4,hyp+7);g.stroke()}
+  else{g.moveTo(hxp-3,hyp+7);g.lineTo(hxp+3,hyp+7);g.stroke()}
   g.restore();
 }
 
