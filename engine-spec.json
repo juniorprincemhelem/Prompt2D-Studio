@@ -142,7 +142,7 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays. Humanoid locomotion now uses a phase-based gait with alternating arm and leg motion and a subtle body bounce. This is an improved stylized cycle, not a full skeletal rig or physics simulation. Humanoid facial expressions support neutral, happy, sad, angry, surprised, sleepy and scared, with keyframe-based switching. Expression changes are discrete. Humanoid legs now use a simple two-link placement calculation to keep both feet near a consistent ground line during walking; terrain-aware foot locking and collision remain future work.",
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays. Humanoid locomotion now uses a phase-based gait with alternating arm and leg motion and a subtle body bounce. This is an improved stylized cycle, not a full skeletal rig or physics simulation. Humanoid facial expressions support neutral, happy, sad, angry, surprised, sleepy and scared, with keyframe-based switching. Expression changes are discrete. Humanoid legs now use a simple two-link placement calculation to keep both feet near a consistent ground line during walking; terrain-aware foot locking and collision remain future work. Held objects can now follow the character's animated front or back hand anchor and release from that hand toward a specified point. Finger-level gripping and collision-aware IK are not implemented.",
   "entityTypes": {
     "human": {
       "rigs": [
@@ -396,6 +396,20 @@
     },
     "seating": {
       "description": "Place the character over a chair or sofa and transition to the sit pose."
+    },
+    "handAttachment": {
+      "fields": {
+        "attachedToCharacter": "boolean",
+        "attachAt": "seconds",
+        "releaseAt": "seconds",
+        "releaseX": "normalized panel x",
+        "releaseY": "normalized panel y",
+        "attachHand": [
+          "front",
+          "back"
+        ]
+      },
+      "behavior": "While attached, props follow the selected animated hand anchor. On release, the prop travels from the hand to the specified landing point. This is a 2D anchor approximation, not finger-level gripping or collision-aware IK."
     }
   },
   "outputFormats": {
