@@ -49,10 +49,7 @@ const TIMELINE_SCHEMA = {
         properties: {
           labels: {
             type: "array",
-            items: {
-              type: "array",
-              items: [{ type: "number" }, { type: "string" }]
-            }
+            items: { type: "array" }
           },
           counter: {
             anyOf: [
@@ -62,10 +59,7 @@ const TIMELINE_SCHEMA = {
                   name: { type: "string" },
                   keys: {
                     type: "array",
-                    items: {
-                      type: "array",
-                      items: [{ type: "number" }, { type: "number" }]
-                    }
+                    items: { type: "array" }
                   }
                 },
                 required: ["name", "keys"]
