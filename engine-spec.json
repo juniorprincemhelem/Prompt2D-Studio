@@ -131,5 +131,225 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "Character pose names are renderer-supported presets. Actions that require movement across the room or contact with props must use the action timeline once implemented; do not treat a pose change as a substitute for prop interaction."
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error.",
+  "entityTypes": {
+    "human": {
+      "rigs": [
+        "humanoid"
+      ],
+      "examples": [
+        "person",
+        "child",
+        "worker"
+      ]
+    },
+    "animal": {
+      "rigs": [
+        "quadruped",
+        "bird",
+        "fish",
+        "snake",
+        "insect"
+      ],
+      "examples": [
+        "dog",
+        "cat",
+        "horse",
+        "bird",
+        "fish",
+        "snake",
+        "ant",
+        "butterfly"
+      ]
+    },
+    "creature": {
+      "rigs": [
+        "configurable_creature"
+      ],
+      "examples": [
+        "dragon",
+        "alien",
+        "fantasy_creature"
+      ]
+    },
+    "object": {
+      "rigs": [
+        "static_prop",
+        "articulated_prop",
+        "movable_prop"
+      ],
+      "examples": [
+        "phone",
+        "backpack",
+        "sofa",
+        "door",
+        "clock"
+      ]
+    },
+    "vehicle": {
+      "rigs": [
+        "wheeled",
+        "flying",
+        "watercraft"
+      ],
+      "examples": [
+        "car",
+        "bicycle",
+        "airplane",
+        "boat"
+      ]
+    },
+    "environment": {
+      "rigs": [
+        "environment_layer",
+        "particle_system"
+      ],
+      "examples": [
+        "rain",
+        "fire",
+        "smoke",
+        "window",
+        "lighting"
+      ]
+    }
+  },
+  "behaviors": {
+    "move": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "object",
+        "vehicle"
+      ]
+    },
+    "walk": {
+      "compatibleWith": [
+        "human",
+        "quadruped"
+      ]
+    },
+    "run": {
+      "compatibleWith": [
+        "human",
+        "quadruped"
+      ]
+    },
+    "turn": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "object",
+        "vehicle"
+      ]
+    },
+    "look_at": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature"
+      ]
+    },
+    "reach": {
+      "compatibleWith": [
+        "human",
+        "creature",
+        "articulated_robot"
+      ]
+    },
+    "grab": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "robot"
+      ]
+    },
+    "release": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "robot"
+      ]
+    },
+    "jump": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature"
+      ]
+    },
+    "fly": {
+      "compatibleWith": [
+        "bird",
+        "insect",
+        "flying_creature",
+        "aircraft"
+      ]
+    },
+    "swim": {
+      "compatibleWith": [
+        "fish",
+        "aquatic_animal",
+        "human",
+        "aquatic_creature",
+        "watercraft"
+      ]
+    },
+    "crawl": {
+      "compatibleWith": [
+        "human",
+        "quadruped",
+        "insect",
+        "snake",
+        "creature"
+      ]
+    },
+    "open": {
+      "compatibleWith": [
+        "door",
+        "lid",
+        "drawer",
+        "container",
+        "articulated_object"
+      ]
+    },
+    "close": {
+      "compatibleWith": [
+        "door",
+        "lid",
+        "drawer",
+        "container",
+        "articulated_object"
+      ]
+    },
+    "fall": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "object"
+      ]
+    },
+    "roll": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "object"
+      ]
+    },
+    "idle": {
+      "compatibleWith": [
+        "human",
+        "animal",
+        "creature",
+        "object",
+        "vehicle",
+        "environment"
+      ]
+    }
+  }
 }
