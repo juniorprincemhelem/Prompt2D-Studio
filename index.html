@@ -1,68 +1,226 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
-  <meta name="description" content="Turn a text prompt into a playful 2D animation.">
-  <title>Prompt2D Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="Prompt2D Studio home">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span>Prompt2D <b>Studio</b></span>
-      </a>
-      <div class="topbar-right"><span class="status-dot"></span><span>Personal workspace</span><span class="version">ALPHA 0.1</span></div>
-    </header>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d12;--fg:#e8eaf0;--mut:#8a90a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+canvas{max-width:100%;max-height:66vh;aspect-ratio:9/16;background:#000;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:720px}
+button{background:#1d2230;color:var(--fg);border:1px solid #333a4d;border-radius:8px;padding:10px 14px;font:inherit}
+button.p{background:#3b6cff;border-color:#3b6cff}
+button.r{background:#c0392b;border-color:#c0392b}
+textarea,input{width:100%;background:#12151d;color:var(--fg);border:1px solid #2a3040;border-radius:8px;padding:8px;font:13px ui-monospace,monospace}
+textarea{height:170px}
+#st{color:var(--mut);font-size:13px;width:100%;max-width:720px}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div class="row">
+  <button class="p" id="play">Play</button>
+  <button class="r" id="rec">Record video</button>
+</div>
+<div id="st">Ready.</div>
+<div class="row"><input id="prompt" placeholder="Describe a story, e.g. three friends hear the same alarm"><button id="gen">Generate with Gemini</button></div>
+<div class="row"><textarea id="json" spellcheck="false"></textarea><button id="apply">Apply JSON</button></div>
+<script>
+const W=720,H=1280,D=Math.PI/180,PX='"Press Start 2P",monospace';
+const cv=document.getElementById('cv'),g=cv.getContext('2d');cv.width=W;cv.height=H;
+const $=id=>document.getElementById(id),say=s=>$('st').textContent=s;
 
-    <main class="workspace">
-      <section class="intro">
-        <p class="eyebrow">YOUR IDEAS, IN MOTION</p>
-        <h1>Make something<br><span>move.</span></h1>
-        <p class="intro-copy">Describe a little scene. We'll turn your words into a 2D animation you can play, tweak and bring to life.</p>
-      </section>
+/* ---------- sample timeline (JSON) ---------- */
+const SAMPLE={title:"SAME ADHAN. 3 BROTHERS.",duration:13,
+outro:{t:10,text:"YOU HEAR THE CALL? ANSWER IT."},
+panels:[
+{labels:[[0,"KEEPS PLAYING"]],counter:{name:"MINUTES LATE",keys:[[0,0],[10,90]]},sky:[[0,0],[10,1]],
+ chars:[{t:0,x:.2,pose:"cross"},{t:13,x:.2,pose:"cross"}]},
+{labels:[[0,"IN 5 MINUTES"]],counter:{name:"MINUTES LATE",keys:[[0,0],[4,25],[13,25]]},sky:[[0,0],[10,.6]],
+ chars:[{t:0,x:.2,pose:"stand"},{t:2,x:.2,pose:"armUp"},{t:3.5,x:.2,pose:"stand"},{t:6,x:.2,pose:"stand"},{t:9,x:.85,pose:"stand"}]},
+{labels:[[0,"GOES NOW"]],counter:{name:"MINUTES LATE",keys:[[0,0],[13,0]]},sky:[[0,0],[10,.2]],
+ chars:[{t:0,x:.2,pose:"stand"},{t:1,x:.2,pose:"stand"},{t:4,x:.8,pose:"reach"},{t:5.5,x:.8,pose:"bow"},{t:13,x:.8,pose:"bow"}]}
+]};
+let TL=SAMPLE;$('json').value=JSON.stringify(SAMPLE,null,1);
 
-      <section class="studio-grid">
-        <aside class="prompt-panel panel">
-          <div class="panel-heading"><div><span class="step">01</span><h2>Describe your animation</h2></div><span class="sparkle">✳</span></div>
-          <label for="prompt">YOUR PROMPT</label>
-          <textarea id="prompt" maxlength="1200" placeholder="A tiny astronaut walks across the moon, notices a glowing flower, and gently bends down to touch it..."></textarea>
-          <div class="prompt-meta"><span id="char-count">0 / 1200</span><button class="text-button" id="clear-prompt" type="button">Clear</button></div>
-          <div class="examples">
-            <p>NEED AN IDEA?</p>
-            <button class="example-chip" type="button" data-prompt="A little red car drives along a winding country road. It passes green hills, a tree waves in the breeze, and the sun slowly sets.">🚗 A country drive</button>
-            <button class="example-chip" type="button" data-prompt="A curious cat spots a butterfly in a sunny garden. The butterfly flutters away and the cat happily chases it.">🐈 Cat and butterfly</button>
-            <button class="example-chip" type="button" data-prompt="A small astronaut floats in space, waves at a friendly alien, and they dance together among the stars.">🪐 Space friends</button>
-          </div>
-          <button class="generate-button" id="generate" type="button"><span>✦</span> Generate animation <span class="button-arrow">↗</span></button>
-          <p class="privacy-note"><span>⌑</span> Your Gemini key stays on the server. Never paste it here.</p>
-          <p class="error-message" id="error-message" role="alert" hidden></p>
-        </aside>
+/* ---------- helpers ---------- */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join()})`};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function val(keys,t,smooth){ // keys [[t,v]]
+  if(!keys||!keys.length)return 0;
+  if(t<=keys[0][0])return keys[0][1];
+  for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];
+    if(t<b[0]){let u=(t-a[0])/(b[0]-a[0]);if(smooth)u=ease(u);return a[1]+(b[1]-a[1])*u}}
+  return keys[keys.length-1][1];
+}
+const POSE={ // angles from straight down, + = forward
+ stand:{lean:0,head:0,a1:6,b1:8,a2:-6,b2:8},
+ cross:{lean:0,head:4,a1:25,b1:100,a2:20,b2:100},
+ armUp:{lean:-4,head:-6,a1:20,b1:8,a2:165,b2:10},
+ bow:{lean:28,head:15,a1:30,b1:10,a2:40,b2:10},
+ reach:{lean:8,head:0,a1:85,b1:5,a2:10,b2:8}};
+function charAt(chars,t){
+  const f=(tt)=>{
+    let a=chars[0],b=chars[0],u=0;
+    if(tt>=chars[chars.length-1].t){a=b=chars[chars.length-1]}
+    else if(tt>chars[0].t)for(let i=0;i<chars.length-1;i++)if(tt<chars[i+1].t){a=chars[i];b=chars[i+1];u=ease((tt-a.t)/(b.t-a.t));break}
+    const pa=POSE[a.pose]||POSE.stand,pb=POSE[b.pose]||POSE.stand,p={};
+    for(const k in pa)p[k]=pa[k]+(pb[k]-pa[k])*u;
+    return{x:a.x+(b.x-a.x)*u,p};
+  };
+  const c=f(t),n=f(t+.05);
+  return{x:c.x,p:c.p,dx:(n.x-c.x)/.05};
+}
 
-        <section class="preview-panel panel">
-          <div class="preview-header"><div class="panel-heading"><div><span class="step">02</span><h2>Animation preview</h2></div></div><span class="preview-tag" id="preview-tag">READY WHEN YOU ARE</span></div>
-          <div class="stage-wrap">
-            <div class="stage" id="stage">
-              <div class="stage-hint" id="stage-hint"><div class="hint-icon">✧</div><strong>Your canvas is waiting.</strong><span>Write a prompt and hit generate to see it come alive.</span></div>
-              <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="Generated 2D animation preview" hidden></svg>
-            </div>
-          </div>
-          <div class="player-controls">
-            <div class="transport"><button id="play" class="icon-button" type="button" aria-label="Play animation" disabled>▶</button><button id="replay" class="icon-button" type="button" aria-label="Replay animation" disabled>↺</button><span id="play-state">Waiting for a scene</span></div>
-            <div class="timeline"><span>0:00</span><div class="track"><div id="progress"></div></div><span id="duration">0:06</span></div>
-          </div>
-          <div class="scene-footer"><span id="scene-description">Your generated scene will appear here.</span><span class="made-with">MADE WITH PROMPT2D</span></div>
-        </section>
-      </section>
-      <footer class="bottom-note"><span>Built for curious minds.</span><span>Prompt2D Studio · A work in progress</span></footer>
-    </main>
-  </div>
-  <script src="/app.js" defer></script>
-</body>
-</html>
+/* ---------- drawing: character ---------- */
+function limb(x,y,a,b,l1,l2,w,col){
+  const x1=x+Math.sin(a*D)*l1,y1=y+Math.cos(a*D)*l1;
+  const x2=x1+Math.sin((a+b)*D)*l2,y2=y1+Math.cos((a+b)*D)*l2;
+  g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+}
+function person(x,fy,P,mv,ph,dir,sc){
+  g.save();g.translate(x,fy);g.scale(dir*sc,sc);
+  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,0,28,6,0,0,7);g.fill();
+  g.lineCap='round';g.lineJoin='round';
+  g.shadowColor='rgba(170,190,255,.45)';g.shadowBlur=16;
+  const hip=-86,sw=Math.sin(ph)*30*mv,L=P.lean*D;
+  limb(0,hip,-sw,-10*mv,42,42,15,'#9aa1b4');           // back leg
+  limb(0,hip,sw,-12*mv,42,42,15,'#f1f3f8');            // front leg
+  const sx=Math.sin(L)*48,sy=hip-Math.cos(L)*48,tx=Math.sin(L)*58,ty=hip-Math.cos(L)*58;
+  limb(sx,sy,P.a2+sw*.9,P.b2,30,28,12,'#9aa1b4');      // back arm
+  g.strokeStyle='#6a4a3c';g.lineWidth=22;g.beginPath();g.moveTo(0,hip);g.lineTo(tx,ty);g.stroke(); // vest
+  limb(sx,sy,P.a1-sw*.9,P.b1,30,28,12,'#f1f3f8');      // front arm
+  const hl=(P.lean+P.head)*D,hxp=tx+Math.sin(hl)*21,hyp=ty-Math.cos(hl)*21;
+  g.fillStyle='#f4f6fa';g.beginPath();g.arc(hxp,hyp,17,0,7);g.fill();
+  g.shadowBlur=0;g.fillStyle='#2a2d38';g.beginPath();g.arc(hxp+7,hyp-1,1.8,0,7);g.fill();
+  g.restore();
+}
+
+/* ---------- drawing: room ---------- */
+function room(y0,h,sky,sc){
+  g.save();g.beginPath();g.rect(0,y0,W,h);g.clip();
+  const fy=y0+h*.9;
+  let gr=g.createLinearGradient(0,y0,0,fy);gr.addColorStop(0,mix('#4a4660','#161a2c',sky));gr.addColorStop(1,mix('#2c2838','#0d1020',sky));
+  g.fillStyle=gr;g.fillRect(0,y0,W,h);
+  g.fillStyle=mix('#2a1a14','#0c0807',sky);g.fillRect(0,fy,W,y0+h-fy);
+  // door
+  g.fillStyle='#06070b';g.fillRect(W-200,fy-h*.6,88,h*.6);
+  g.fillStyle='rgba(255,255,255,.05)';g.fillRect(W-200,fy-h*.6,88,3);
+  // shelf
+  g.strokeStyle='#3a2a24';g.lineWidth=4;g.strokeRect(36,fy-70*sc,48*sc,70*sc);
+  g.beginPath();g.moveTo(36,fy-35*sc);g.lineTo(36+48*sc,fy-35*sc);g.stroke();
+  // window
+  const wx=95,wy=y0+h*.14,ww=110*sc,wh=74*sc;
+  let sg=g.createLinearGradient(0,wy,0,wy+wh);sg.addColorStop(0,mix('#d65a4a','#050818',sky));sg.addColorStop(1,mix('#ffc070','#101830',sky));
+  g.fillStyle=sg;g.fillRect(wx,wy,ww,wh);
+  if(sky>.5){g.fillStyle=`rgba(255,255,255,${(sky-.5)*2})`;for(let i=0;i<9;i++)g.fillRect(wx+(i*37%100)*sc*1.05+4,wy+(i*23%60)*sc+4,2,2)}
+  g.strokeStyle='#3a2a24';g.lineWidth=5;g.strokeRect(wx,wy,ww,wh);
+  g.beginPath();g.moveTo(wx+ww/2,wy);g.lineTo(wx+ww/2,wy+wh);g.stroke();
+  // light spill
+  g.globalCompositeOperation='lighter';
+  const cx=wx+ww/2,cy=wy+wh*.7;
+  let lg=g.createRadialGradient(cx,cy,10,cx,cy,300*sc);
+  lg.addColorStop(0,`rgba(255,150,80,${.28*(1-sky*.75)})`);lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(0,y0,W,h);
+  lg=g.createRadialGradient(cx,cy,10,cx,cy,260*sc);
+  lg.addColorStop(0,`rgba(90,120,255,${.18*sky})`);lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(0,y0,W,h);
+  g.globalCompositeOperation='source-over';
+  // vignette
+  const vg=g.createRadialGradient(W/2,y0+h/2,h*.3,W/2,y0+h/2,W*.62);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=vg;g.fillRect(0,y0,W,h);
+  g.restore();
+}
+function pill(x,y,w,h,txt,font,col,glow){
+  g.save();g.fillStyle='rgba(8,10,16,.82)';g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;
+  g.beginPath();g.roundRect(x,y,w,h,8);g.fill();if(!glow)g.stroke();
+  g.fillStyle=col;g.font=font;g.textBaseline='middle';g.textAlign='center';
+  if(glow){g.shadowColor=col;g.shadowBlur=glow}
+  g.fillText(txt,x+w/2,y+h/2+1,w-12);g.restore();
+}
+
+/* ---------- grain ---------- */
+const nc=document.createElement('canvas');nc.width=nc.height=128;
+{const n=nc.getContext('2d'),d=n.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+let pat=null;
+
+/* ---------- render a frame ---------- */
+const dirs=[];
+function render(t){
+  pat=pat||g.createPattern(nc,'repeat');
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.textAlign='center';g.textBaseline='alphabetic';
+  g.fillStyle='#9aa1b4';g.font=`18px ${PX}`;g.fillText(TL.title||'',W/2,86,680);
+  if(TL.outro&&t>=TL.outro.t){
+    const n=Math.floor((t-TL.outro.t)*22);
+    g.fillStyle='#fff';g.font=`20px ${PX}`;g.fillText(TL.outro.text.slice(0,n),W/2,134,680);
+  }
+  const P=TL.panels,n=P.length,ph=Math.floor((960-(n-1)*4)/n),sc=Math.min(1.7,ph/320);
+  P.forEach((p,i)=>{
+    const y0=200+i*(ph+4),sky=clamp(val(p.sky,t,true),0,1);
+    room(y0,ph,sky,sc);
+    const c=charAt(p.chars,t),spd=Math.abs(c.dx),mv=clamp(spd*8,0,1);
+    if(mv>.05)dirs[i]=c.dx<0?-1:1;
+    // idle breathing
+    const br=Math.sin(t*2.2+i)*1.2,pp={...c.p,lean:c.p.lean+br*.6};
+    person(c.x*W,y0+ph*.9,pp,mv,c.x*W/26,dirs[i]||1,sc);
+    // label
+    let lab='';(p.labels||[]).forEach(l=>{if(t>=l[0])lab=l[1]});
+    if(lab)pill(W/2-125,y0+14,250,38,lab,`13px ${PX}`,'#fff',0);
+    // counter
+    if(p.counter){
+      const v=Math.round(val(p.counter.keys,t,false)),pulse=v>0?14+Math.sin(t*6)*5:0;
+      pill(14,y0+14,200,48,'',`12px ${PX}`,'#fff',0);
+      g.save();g.fillStyle='#c8ccd8';g.font=`8px ${PX}`;g.textAlign='left';g.fillText(p.counter.name||'',24,y0+34);
+      g.fillStyle=v>0?'#ff4a4a':'#fff';g.font=`16px ${PX}`;g.textAlign='right';
+      if(v>0){g.shadowColor='#ff4a4a';g.shadowBlur=pulse}
+      g.fillText(String(v),204,y0+50);g.restore();
+    }
+  });
+  // grain
+  g.save();g.globalAlpha=.07;g.globalCompositeOperation='overlay';g.translate(Math.random()*128|0,Math.random()*128|0);
+  g.fillStyle=pat;g.fillRect(-128,-128,W+256,H+256);g.restore();
+  g.fillStyle='rgba(255,255,255,.25)';g.font=`8px ${PX}`;g.textAlign='center';g.fillText('STORY ENGINE',W/2,1236);
+}
+
+/* ---------- playback + recording ---------- */
+let raf=0,rec=null,chunks=[];
+function play(onend){
+  cancelAnimationFrame(raf);const s=performance.now();
+  const end=(TL.duration||13)+.6;
+  (function loop(){
+    const t=(performance.now()-s)/1000;render(Math.min(t,end));
+    if(t<end)raf=requestAnimationFrame(loop);else{say('Done.');onend&&onend()}
+  })();
+}
+function load(){
+  try{const j=JSON.parse($('json').value);if(!j.panels||!j.panels.length)throw Error('no panels');
+    j.panels.forEach(p=>{if(!p.chars||!p.chars.length)p.chars=[{t:0,x:.3,pose:'stand'}]});
+    TL=j;return true}catch(e){say('JSON problem: '+e.message);return false}
+}
+$('play').onclick=()=>{if(load()){say('Playing…');play()}};
+$('apply').onclick=()=>{if(load()){render(0);say('Applied.')}};
+$('rec').onclick=()=>{
+  if(!load())return;
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+  const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  if(!mt){say('Recording is not supported in this browser. Try Chrome.');return}
+  chunks=[];rec=new MediaRecorder(cv.captureStream(60),{mimeType:mt,videoBitsPerSecond:8e6});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{
+    const ext=mt.includes('mp4')?'mp4':'webm',a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(chunks,{type:mt}));a.download='story.'+ext;a.click();
+    say('Saved story.'+ext+(ext==='webm'?' (convert to MP4 with CapCut or HandBrake)':''));
+  };
+  rec.start();say('Recording… keep this tab open.');play(()=>setTimeout(()=>rec.stop(),300));
+};
+$('gen').onclick=async()=>{
+  const prompt=$('prompt').value.trim();if(!prompt){say('Type a story idea first.');return}
+  say('Asking Gemini…');
+  try{
+    const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+    const d=await r.json();if(!r.ok)throw Error(d.error||r.status);
+    $('json').value=JSON.stringify(d.timeline,null,1);if(load()){render(0);say('Story ready. Press Play.')}
+  }catch(e){say('Gemini failed: '+e.message+' (needs the Vercel deploy and GEMINI_API_KEY)')}
+};
+(document.fonts?document.fonts.load('16px "Press Start 2P"'):Promise.resolve()).finally(()=>render(6));
+</script></body></html>
