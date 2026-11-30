@@ -2,7 +2,7 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (persistent handoff system added)  
+**Last updated:** 2026-11-30 (recording and sequential-scene fixes)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
@@ -90,6 +90,13 @@ Before editing, fetch the latest file from GitHub and use its current SHA for up
 
 ## 5. Latest completed change
 
+**Latest fixes (awaiting user device test):**
+- Commit `2ea5fd7cae8bec6445dbf36658785d2e83d0f7a0`: recorder now checks for canvas capture and MediaRecorder support, prefers broadly supported WebM codecs, handles start/encoding/empty-file errors, records at 30 fps, finalizes data, stops stream tracks, triggers a named download and reports the output size.
+- Commit `2f7e42d5112804582a89fb648c5f621b2880427f`: strengthened Gemini instructions to preserve all requested subjects/actions and their order, and clarified that panels are consecutive story scenes.
+- Frontend renderer now displays one panel at a time as a chronological scene, allocating an equal time segment to each panel and evaluating that panel's character/entity/camera/label/sky keyframes on a panel-local clock. This fixes the previous design where all panels were displayed simultaneously, which made multi-step stories difficult to follow.
+- Important: no real device/browser recording test or prompt-following evaluation has been performed yet. Do not claim either issue is fully resolved until the user tests it.
+
+
 **Commit:** `6387df68a5b01e008eb1afb9c74d7a5a7b1adfb7`  
 **Message:** Fix app startup and redesign mobile controls.
 
@@ -108,6 +115,8 @@ The same commit:
 **Important:** The user has not yet confirmed the new interface and generation flow work on their phone. Do not mark the UI/Gemini flow as user-tested until they report the result.
 
 ## 6. Current testing status
+
+Latest code fixes are deployed through the main branch when Vercel confirms a ready deployment. Pending user verification on their Android device: generate a multi-action story, check that scenes play in order, record, and confirm the downloaded WebM/MP4 is non-empty and playable.
 
 Not yet fully tested end-to-end by the user.
 
@@ -141,9 +150,7 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 
 ## 8. Exact next step
 
-**First, get the user's confirmation on the latest mobile UI fix and test Gemini generation.** Do not add more animation features until the basic generation → preview → playback path is verified.
-
-If that passes, resume the animation roadmap with visible character body mechanics for pushing and pulling objects (body lean, bracing and recoil), while keeping the current approximate interaction-hand targeting. Then update this document and deploy.
+**Get the user's Android browser test of the new recorder and sequential scene playback.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
 
 ## 9. Handoff rules for every future session
 
