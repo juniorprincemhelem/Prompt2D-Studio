@@ -12,6 +12,33 @@ This document is the source-of-truth design contract for the story director and 
 6. **Composition is intentional.** Portrait and landscape are separate layouts, not a crop of one another.
 7. **Keep the existing visual identity.** Preserve the current dark, cinematic, minimalist 2D style while improving the rig, staging, props, and motion.
 
+## Universal scene entity system (not human-only)
+
+Prompt2D Studio is a **general-purpose 2D animation engine**, not a stickman or human-character generator. Stories may contain humans, animals, insects, birds, fish, fantasy creatures, robots, vehicles, furniture, handheld objects, machines, weather, and other scene elements.
+
+### Entity categories
+- `human`: people with a human body rig, face/gaze, hands, and feet.
+- `animal`: species-appropriate body rigs and locomotion (for example quadruped, bird, snake, fish, insect); do not force animals into a human skeleton.
+- `creature`: configurable rigs for fictional or unusual organisms.
+- `object`: props and movable items with dimensions, anchors, and physical states.
+- `vehicle`: wheeled, flying, or water vehicles with movement and interaction points.
+- `environment`: doors, windows, furniture, weather, particles, lighting, and background elements.
+
+### Rig and behavior architecture
+- Use a shared entity interface for position, rotation, scale, visibility, depth, animation state, and attachment points.
+- Select a rig by entity type and subtype. Human rigs, quadruped rigs, bird rigs, insect rigs, and mechanical/object rigs have different joints and motion rules.
+- Use reusable behavior primitives such as move, turn, look, reach, grab, release, open, close, jump, run, fly, swim, crawl, fall, roll, and idle. Only expose a behavior for entity types that can perform it.
+- Objects need stateful interactions: held/attached, opened/closed, switched on/off, moving/stationary, falling/resting, and damaged/intact where appropriate.
+- Interactions must connect entities: a person can pick up a phone; a cat can jump onto a sofa; a bird can fly to a window; a car can open its door only if that door is modeled as an articulated part.
+- Each entity needs its own dimensions, anchor points, and contact points so actions line up visually.
+- Do not draw every entity as a human silhouette. Preserve species/body-plan identity and object shape.
+
+### Generation rules
+- Gemini must choose entity types and rig subtypes from the scene description, not assume every subject is a person.
+- Every named subject or important object should be represented as an entity in the scene.
+- Validate behavior compatibility (for example, `fly` is suitable for birds but not a sofa; `open` requires an articulated/openable object).
+- Never silently replace an animal or object with a human figure or omit it because its rig is not yet implemented. Report unsupported entity/behavior combinations clearly.
+
 ## Supported character actions
 
 The initial action vocabulary is defined in `engine-spec.json`:
