@@ -206,7 +206,7 @@ function isTemporaryCapacityError(status, message) {
     /high demand|overloaded|capacity|temporarily unavailable|try again later/i.test(message || "");
 }
 
-async function requestModel(model, prompt, key) {
+async function requestModel(model, prompt, key, repairContext = null) {
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
     method: "POST",
     headers: {
@@ -215,7 +215,7 @@ async function requestModel(model, prompt, key) {
     },
     body: JSON.stringify({
       model,
-      input: SYSTEM + "\n\nUSER STORY REQUEST:\n" + prompt,
+      input: SYSTEM + "\n\nUSER STORY REQUEST:\n" + prompt + (repairContext ? "\n\nREPAIR THE PREVIOUS TIMELINE. Preserve the original story, every subject and the exact event order. Fix only the listed validation failures, keep all keyframes within panel-local duration, and return a complete corrected timeline.\nVALIDATION ERRORS:\n" + repairContext.errors.join("\n") + "\nPREVIOUS TIMELINE:\n" + JSON.stringify(repairContext.timeline) : ""),
       response_format: TIMELINE_SCHEMA,
       store: false,
       stream: false
@@ -257,7 +257,10 @@ async function requestModel(model, prompt, key) {
 
   const interactionErrors = validateInteractions(timeline);
   if (interactionErrors.length) {
-    const error = new Error("The generated interaction could not be animated: " + interactionErrors.join(" "));
+    if (!repairContext) {
+      return requestModel(model, prompt, key, { timeline, errors: interactionErrors });
+    }
+    const error = new Error("The generated interaction could not be animated after one repair attempt: " + interactionErrors.join(" "));
     error.temporary = false;
     throw error;
   }
