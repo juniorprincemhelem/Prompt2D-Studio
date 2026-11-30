@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { validateInteractions } = require("./gemini");
+const { validateInteractions, validateTimelineStructure } = require("./gemini");
 
 function timeline(entity, duration = 13) {
   return { duration, panels: [{ entities: [entity] }] };
@@ -90,4 +90,49 @@ test("rejects interaction intervals outside story duration", () => {
     keys: [{ t: 12, angle: 0 }, { t: 14, angle: 75 }]
   }, 13));
   assert.ok(errors.some(error => error.includes("valid time interval")));
+});
+
+function validTimeline() {
+  const panel = () => ({
+    labels: [[0, "SCENE"]],
+    counter: { name: "COUNT", keys: [[0, 0], [5, 1]] },
+    sky: [[0, 0], [5, 1]],
+    chars: [{ t: 0, x: 0.2, pose: "stand" }, { t: 5, x: 0.8, pose: "walk" }],
+    entities: [{ id: "cat", type: "animal", kind: "cat", keys: [{ t: 0, x: 0.5 }, { t: 5, x: 0.6 }] }]
+  });
+  return { title: "TEST", duration: 12, outro: { t: 10, text: "END" }, panels: [panel(), panel()] };
+}
+
+test("accepts valid chronological panels with panel-local keyframe clocks", () => {
+  assert.deepEqual(validateTimelineStructure(validTimeline()), []);
+});
+
+test("rejects keyframes that exceed the duration of their own panel", () => {
+  const value = validTimeline();
+  value.panels[0].chars.push({ t: 6.1, x: 0.9, pose: "walk" });
+  assert.ok(validateTimelineStructure(value).some(error => error.includes("outside its panel-local scene duration")));
+});
+
+test("rejects keyframes that run backwards in time", () => {
+  const value = validTimeline();
+  value.panels[0].entities[0].keys = [{ t: 4, x: 0.5 }, { t: 2, x: 0.6 }];
+  assert.ok(validateTimelineStructure(value).some(error => error.includes("ordered by increasing panel-local time")));
+});
+
+test("rejects missing required panel structure and invalid story duration", () => {
+  const value = validTimeline();
+  value.duration = 30;
+  value.panels[1].counter = null;
+  const errors = validateTimelineStructure(value);
+  assert.ok(errors.some(error => error.includes("between 10 and 20")));
+  assert.ok(errors.some(error => error.includes("missing required labels")));
+});
+
+test("checks interaction intervals against the individual panel duration", () => {
+  const value = validTimeline();
+  value.panels[0].entities = [{
+    id: "door", type: "object", kind: "door", interaction: "open",
+    interactionStart: 1, interactionEnd: 7, keys: [{ t: 1, angle: 0 }, { t: 6, angle: 75 }]
+  }];
+  assert.ok(validateInteractions(value).some(error => error.includes("valid time interval")));
 });
