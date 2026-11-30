@@ -2,13 +2,13 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (humanoid articulated arm and leg rig improvements)  
+**Last updated:** 2026-11-30 (humanoid articulated leg rig and push/pull body mechanics)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commits:** `676989bd3c3086423431c1ec712fb650f930c57d` (humanoid articulated leg rig), `acf3a5cd9102eb6abaf9393888cdabbd5b9cf025` (engine spec); previous arm rig: `e2421c493eeece63d24619810d404793878030ba`  
+**Latest application-code commits:** `239a88bb7a0eecddc2e08513119f257941e80da2` (push/pull body mechanics), `21f87398e9b03d8a87e8bce7da1c7c1a4ef3e16d` (engine spec); leg rig: `676989bd3c3086423431c1ec712fb650f930c57d`; arm rig: `e2421c493eeece63d24619810d404793878030ba`  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
-**Latest known production deployment:** `dpl_2nFQThthbefm2AffuiVJh1B2REKe` confirmed READY with production alias `https://prompt2d-studio.vercel.app` before the leg-rig change. Leg-rig commits are awaiting deployment verification.
+**Latest known production deployment:** `dpl_2nFQThthbefm2AffuiVJh1B2REKe` confirmed READY with production alias `https://prompt2d-studio.vercel.app` before the leg-rig change. Leg-rig and push/pull commits are awaiting deployment verification.
 
 ## 1. Product vision
 
@@ -94,6 +94,13 @@ Before editing, fetch the latest file from GitHub and use its current SHA for up
 
 ## 5. Latest completed change
 
+**Humanoid push/pull body mechanics (new):**
+- Active generic object interactions labeled `push` or `pull` now apply a torso lean into/away from the prop, plus partial head counter-rotation.
+- This adds a visible effort cue while preserving the existing hand-target interaction solver.
+- It is not force simulation, foot bracing physics or collision response.
+- Code commit: `239a88bb7a0eecddc2e08513119f257941e80da2`; engine spec commit: `21f87398e9b03d8a87e8bce7da1c7c1a4ef3e16d`.
+- Not visually tested yet.
+
 **Humanoid articulated leg rig (new):**
 - Generalized the two-bone geometry into a reusable solver shared by arms and legs.
 - Replaced the crude leg-only knee calculation with explicit hip-to-knee and knee-to-ankle segments, visible knee/ankle joints and shoes drawn from the solved ankle.
@@ -168,14 +175,14 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 - Stylized procedural drawing, not detailed custom illustration or full skeletal animation.
 - No full rigid-body physics, collision detection or terrain-aware foot locking.
 - Hand contact, grip and interaction target positions are approximate.
-- Push/pull body mechanics were identified as the next animation improvement, but have **not yet been completed**.
+- Push/pull body mechanics now have basic torso-lean cues; force simulation, foot bracing and collision response remain unimplemented.
 - Need broader end-to-end testing of Gemini generation, timeline rendering, both aspect ratios and video recording. Humanoid leg joint rendering and gait lift also need visual verification.
 - Refrigerator/bottle/drink renderer changes are implemented but have not yet been verified in a generated story or on the user's phone.
 - README still contains outdated early-prototype descriptions and should be refreshed when practical.
 
 ## 8. Exact next step
 
-**Verify the articulated arm and leg rigs in a generated interaction story, then continue general rig architecture.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
+**Verify arm, leg and push/pull body mechanics in a generated interaction story, then continue general rig architecture.** Generate a prompt containing multiple explicit actions and check that each action appears in chronological order, then record the result and verify the downloaded file plays. If a specific instruction is still omitted, capture the exact prompt and generated JSON and add a prompt-coverage validator/repair pass before adding animation features. Only after generation, playback and recording work reliably should development resume with visible character body mechanics for pushing and pulling objects.
 
 ## 9. Handoff rules for every future session
 
