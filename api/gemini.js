@@ -89,6 +89,9 @@ const TIMELINE_SCHEMA = {
                 releaseX: { type: "number" },
                 releaseY: { type: "number" },
                 attachHand: { type: "string", enum: ["front", "back"] },
+                interaction: { type: "string", enum: ["open", "close", "pull", "push", "place", "pickup"] },
+                interactionStart: { type: "number" },
+                interactionEnd: { type: "number" },
                 keys: {
                   type: "array",
                   items: {
@@ -101,9 +104,6 @@ const TIMELINE_SCHEMA = {
                       open: { type: "number" },
                       slide: { type: "number" },
                       lid: { type: "number" },
-                      interaction: { type: "string", enum: ["open", "close", "pull", "push", "place", "pickup"] },
-                      interactionStart: { type: "number" },
-                      interactionEnd: { type: "number" },
                       pose: { type: "string" }
                     },
                     required: ["t"]
@@ -133,6 +133,54 @@ const TIMELINE_SCHEMA = {
   },
   required: ["title", "duration", "outro", "panels"]
 };
+
+function validateInteractions(timeline) {
+  const errors = [];
+  const actions = new Set(["open", "close", "pull", "push", "place", "pickup"]);
+  const mechanismByKind = {
+    door: ["angle"], cabinet: ["open"], cupboard: ["open"],
+    drawer: ["slide"], drawer_unit: ["slide"], box: ["lid"]
+  };
+  const duration = Number(timeline.duration) || 13;
+  (timeline.panels || []).forEach((panel, panelIndex) => {
+    (panel.entities || []).forEach((entity, entityIndex) => {
+      if (!entity.interaction) return;
+      const label = "Panel " + (panelIndex + 1) + ", entity " + (entity.id || (entityIndex + 1));
+      if (entity.type !== "object") errors.push(label + ": interactions can only target object entities.");
+      if (!actions.has(entity.interaction)) errors.push(label + ": unsupported interaction action.");
+      const start = Number(entity.interactionStart), end = Number(entity.interactionEnd);
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || end > duration) {
+        errors.push(label + ": interactionStart and interactionEnd must form a valid time interval within the story.");
+      }
+      if (["place", "pickup"].includes(entity.interaction)) {
+        if (!entity.attachedToCharacter || !Number.isFinite(Number(entity.attachAt))) {
+          errors.push(label + ": place/pickup needs attachedToCharacter:true and attachAt.");
+        }
+        if (entity.interaction === "place" && (!Number.isFinite(Number(entity.releaseAt)) ||
+            !Number.isFinite(Number(entity.releaseX)) || !Number.isFinite(Number(entity.releaseY)))) {
+          errors.push(label + ": placing an object needs releaseAt, releaseX and releaseY.");
+        }
+      } else {
+        const kind = String(entity.kind || "").toLowerCase();
+        const required = mechanismByKind[kind];
+        if (required) {
+          const animated = (entity.keys || []).some(key => required.some(field => Number.isFinite(Number(key[field]))));
+          if (!animated) errors.push(label + ": " + kind + " interaction needs " + required.join("/") + " keyframes so the prop visibly moves.");
+        } else if (["push", "pull"].includes(entity.interaction)) {
+          const moving = (entity.keys || []).some(key => Number.isFinite(Number(key.x)) || Number.isFinite(Number(key.y)));
+          if (!moving) errors.push(label + ": push/pull needs x or y movement keyframes.");
+        } else if (["open", "close"].includes(entity.interaction)) {
+          errors.push(label + ": " + kind + " has no supported opening mechanism. Use a door, cabinet, cupboard, drawer, drawer_unit or box.");
+        }
+      }
+      if (entity.interactionStart !== undefined && entity.interactionEnd !== undefined &&
+          entity.interactionEnd - entity.interactionStart > 4) {
+        errors.push(label + ": keep a single reach interaction to 4 seconds or less; split longer actions into separate interactions.");
+      }
+    });
+  });
+  return errors;
+}
 
 function getOutputText(data) {
   return data.output_text ||
@@ -196,6 +244,13 @@ async function requestModel(model, prompt, key) {
 
   if (!timeline || !Array.isArray(timeline.panels) || timeline.panels.length === 0) {
     const error = new Error("Gemini's response did not contain a usable animation timeline.");
+    error.temporary = false;
+    throw error;
+  }
+
+  const interactionErrors = validateInteractions(timeline);
+  if (interactionErrors.length) {
+    const error = new Error("The generated interaction could not be animated: " + interactionErrors.join(" "));
     error.temporary = false;
     throw error;
   }
