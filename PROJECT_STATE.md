@@ -182,7 +182,7 @@ The same commit:
 - Validation errors use the existing single targeted Gemini repair attempt. If the repaired timeline remains invalid, generation fails with the exact validation errors instead of silently accepting it.
 - Added tests for valid multi-panel timing, keyframes beyond a panel's duration, reversed keyframe order, missing required panel structures, invalid duration, and interaction windows that exceed one panel.
 - Commits: `ff262cce938e114388c490f7b9bf2aa62d30a6c4` (initial structure validator); `e56bd5735c1d7d3ee64d3e587443b3b907b95e5f` (remove invalid root-entity timestamp assumption); `cb915d722e09d7ecec0690e281559f85a287142a` (structure tests); `6000c559e26c7df7753d72309a849b47d046f08c` (malformed panel hardening); engine spec commit `470faac40838fef2f5b1205f085ff508d8190211`.
-- Automated tests have not yet been confirmed passing by a GitHub Actions run. The CI workflow is configured to run on pushes and pull requests; check its run and fix any failures before relying on it.
+- Automated tests have not yet been confirmed passing by a GitHub Actions run. The CI workflow is configured to run on pushes and pull requests; check its run and fix any failures before relying on it. Vercel reports the `4090f95` API deployment READY; the subsequent `16694ef` test-only commit was BUILDING at the latest deployment check.
 
 ## 6. Current testing status
 
