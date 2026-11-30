@@ -2,11 +2,12 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-11-30 (persistent handoff system added)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest known commit:** `6387df68a5b01e008eb1afb9c74d7a5a7b1adfb7`  
+**Latest application-code commit:** `6387df68a5b01e008eb1afb9c74d7a5a7b1adfb7`  
+**Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
 **Latest known production deployment:** READY — deployment `dpl_HLAzpwRq9v9PQrzXLCJEP3wUyCXx`
 
 ## 1. Product vision
@@ -83,7 +84,7 @@ The user wants the assistant to implement changes directly in this GitHub reposi
 | `index.html` | Entire browser UI, Canvas renderer, animation timeline playback, recording and frontend Gemini request |
 | `api/gemini.js` | Gemini API call, output parsing, timeline schema and generated interaction validation |
 | `engine-spec.json` | Animation engine capabilities, timeline/entity schema, behavior and interaction documentation |
-| `README.md` | Basic repository overview and setup instructions |
+| `README.md` | Repository overview, setup instructions and link to this handoff |\n| `PROJECT_STATE.md` | Canonical project memory and exact development handoff; update after every feature/test |\n| `AGENTS.md` | Persistent instructions requiring future coding agents to read and maintain project state |
 
 Before editing, fetch the latest file from GitHub and use its current SHA for updates. Do not work from an old chat copy if the repository has changed.
 
