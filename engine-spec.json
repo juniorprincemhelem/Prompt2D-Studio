@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Shared action, prop, camera and composition vocabulary for Prompt2D Studio. Every action listed here must have a visible renderer implementation.",
+  "description": "Shared action, prop, camera and composition vocabulary for Prompt2D Studio. Every action listed here must have a visible renderer implementation. Panels are chronological scenes rendered one at a time; their keyframe clocks are local to each scene.",
   "actions": {
     "walk_to": {
       "target": "position_or_prop",
@@ -110,7 +110,7 @@
       "xKeys",
       "yKeys"
     ],
-    "description": "Interpolate camera zoom and pan per panel. Camera transforms affect scene characters and entities while captions and counters remain screen-space overlays."
+    "description": "Interpolate camera zoom and pan per panel using panel-local time. Camera transforms affect scene characters and entities while captions and counters remain screen-space overlays."
   },
   "aspectRatios": {
     "portrait": {
