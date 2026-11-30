@@ -148,6 +148,9 @@ function entityAt(e,t){
     y:(a.y??e.y??.78)+((b.y??a.y??e.y??.78)-(a.y??e.y??.78))*u,
     angle:(a.angle??0)+((b.angle??a.angle??0)-(a.angle??0))*u,
     pose:u<.5?pa:pb,
+    open:(a.open??e.open??0)+((b.open??a.open??e.open??0)-(a.open??e.open??0))*u,
+    slide:(a.slide??e.slide??0)+((b.slide??a.slide??e.slide??0)-(a.slide??e.slide??0))*u,
+    lid:(a.lid??e.lid??0)+((b.lid??a.lid??e.lid??0)-(a.lid??e.lid??0))*u,
     motion:{gait:ma.gait+(mb.gait-ma.gait)*u,speed:ma.speed+(mb.speed-ma.speed)*u,jump:ma.jump+(mb.jump-ma.jump)*u}};
 }
 function drawAnimal(e,t,baseY,scale){
@@ -248,7 +251,10 @@ function drawObject(e,t,baseY,scale,actor){
     py=fromY+((e.releaseY??q.y)-fromY)*ease(u);
   }
   const x=px*W,y=baseY+(py-.9)*220*scale;
-  g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
+  g.save();g.translate(x,y);
+  if(kind==="door"){g.translate(-32,-100);g.rotate((q.angle||0)*D);g.translate(32,100)}
+  else{g.rotate((q.angle||0)*D)}
+  g.scale(sc,sc);
   const c=e.color||"#80614b";g.fillStyle=c;g.strokeStyle="#241d1b";g.lineWidth=4;
   if(kind==="sofa"||kind==="couch"){
     g.fillRect(-62,-55,124,43);g.fillRect(-68,-25,136,25);g.fillRect(-75,-48,17,45);g.fillRect(58,-48,17,45);
@@ -256,6 +262,22 @@ function drawObject(e,t,baseY,scale,actor){
   }else if(kind==="door"){
     g.fillStyle="#67432f";g.fillRect(-32,-100,64,100);g.strokeRect(-32,-100,64,100);
     g.fillStyle="#d8b56c";g.beginPath();g.arc(20,-50,4,0,7);g.fill();
+  }else if(kind==="cabinet"||kind==="cupboard"){
+    g.fillStyle=c;g.fillRect(-42,-92,84,92);g.strokeRect(-42,-92,84,92);
+    const open=clamp(q.open||0,0,1);
+    g.save();g.translate(-42,-92);g.rotate(-open*1.15);g.fillStyle="#9a704c";g.fillRect(0,0,42,92);g.strokeRect(0,0,42,92);g.fillStyle="#d8b56c";g.beginPath();g.arc(33,48,3,0,7);g.fill();g.restore();
+    g.strokeStyle="#493629";g.lineWidth=3;g.beginPath();g.moveTo(-38,-58);g.lineTo(38,-58);g.moveTo(-38,-28);g.lineTo(38,-28);g.stroke();
+  }else if(kind==="drawer"||kind==="drawer_unit"){
+    g.fillStyle=c;g.fillRect(-42,-78,84,78);g.strokeRect(-42,-78,84,78);
+    const slide=clamp(q.slide||0,0,1)*28;
+    g.fillStyle="#9a704c";g.fillRect(-34+slide,-70,68,27);g.strokeRect(-34+slide,-70,68,27);
+    g.fillStyle="#d8b56c";g.beginPath();g.arc(slide,-57,3,0,7);g.fill();
+    g.fillStyle=c;g.fillRect(-42,-38,84,38);g.strokeRect(-42,-38,84,38);
+    g.fillStyle="#d8b56c";g.beginPath();g.arc(0,-20,3,0,7);g.fill();
+  }else if(kind==="box"){
+    g.fillStyle=c;g.fillRect(-30,-43,60,43);g.strokeRect(-30,-43,60,43);
+    const lid=clamp(q.lid||0,0,1);
+    g.save();g.translate(0,-43);g.rotate(-lid*1.25);g.fillStyle="#a98661";g.fillRect(-30,-8,60,8);g.strokeRect(-30,-8,60,8);g.restore();
   }else if(kind==="clock"){
     g.fillStyle="#d9c7a2";g.beginPath();g.arc(0,-38,30,0,7);g.fill();g.stroke();
     g.strokeStyle="#30251e";g.lineWidth=3;g.beginPath();g.moveTo(0,-38);g.lineTo(0,-58);g.moveTo(0,-38);g.lineTo(15,-30);g.stroke();
