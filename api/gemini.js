@@ -142,6 +142,7 @@ const TIMELINE_SCHEMA = {
 
 function validateInteractions(timeline) {
   const errors = [];
+  const hasFiniteNumber = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
   const actions = new Set(["open", "close", "pull", "push", "place", "pickup"]);
   const mechanismByKind = {
     door: ["angle"], refrigerator: ["open"], fridge: ["open"], cabinet: ["open"], cupboard: ["open"],
@@ -155,25 +156,25 @@ function validateInteractions(timeline) {
       if (entity.type !== "object") errors.push(label + ": interactions can only target object entities.");
       if (!actions.has(entity.interaction)) errors.push(label + ": unsupported interaction action.");
       const start = Number(entity.interactionStart), end = Number(entity.interactionEnd);
-      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || end > duration) {
+      if (!hasFiniteNumber(entity.interactionStart) || !hasFiniteNumber(entity.interactionEnd) || start < 0 || end <= start || end > duration) {
         errors.push(label + ": interactionStart and interactionEnd must form a valid time interval within the story.");
       }
       if (["place", "pickup"].includes(entity.interaction)) {
-        if (!entity.attachedToCharacter || !Number.isFinite(Number(entity.attachAt))) {
+        if (!entity.attachedToCharacter || !hasFiniteNumber(entity.attachAt)) {
           errors.push(label + ": place/pickup needs attachedToCharacter:true and attachAt.");
         }
-        if (entity.interaction === "place" && (!Number.isFinite(Number(entity.releaseAt)) ||
-            !Number.isFinite(Number(entity.releaseX)) || !Number.isFinite(Number(entity.releaseY)))) {
+        if (entity.interaction === "place" && (!hasFiniteNumber(entity.releaseAt) ||
+            !hasFiniteNumber(entity.releaseX) || !hasFiniteNumber(entity.releaseY))) {
           errors.push(label + ": placing an object needs releaseAt, releaseX and releaseY.");
         }
       } else {
         const kind = String(entity.kind || "").toLowerCase();
         const required = mechanismByKind[kind];
         if (required) {
-          const animated = (entity.keys || []).some(key => required.some(field => Number.isFinite(Number(key[field]))));
+          const animated = (entity.keys || []).some(key => required.some(field => hasFiniteNumber(key[field])));
           if (!animated) errors.push(label + ": " + kind + " interaction needs " + required.join("/") + " keyframes so the prop visibly moves.");
         } else if (["push", "pull"].includes(entity.interaction)) {
-          const moving = (entity.keys || []).some(key => Number.isFinite(Number(key.x)) || Number.isFinite(Number(key.y)));
+          const moving = (entity.keys || []).some(key => hasFiniteNumber(key.x) || hasFiniteNumber(key.y));
           if (!moving) errors.push(label + ": push/pull needs x or y movement keyframes.");
         } else if (["open", "close"].includes(entity.interaction)) {
           errors.push(label + ": " + kind + " has no supported opening mechanism. Use a door, refrigerator, fridge, cabinet, cupboard, drawer, drawer_unit or box.");
