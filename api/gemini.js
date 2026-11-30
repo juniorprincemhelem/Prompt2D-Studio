@@ -58,6 +58,17 @@ const TIMELINE_SCHEMA = {
             required: ["name", "keys"]
           },
           sky: { type: "array", items: { type: "array" } },
+          camera: {
+            type: "object",
+            properties: {
+              zoom: { type: "number" },
+              x: { type: "number" },
+              y: { type: "number" },
+              zoomKeys: { type: "array", items: { type: "array" } },
+              xKeys: { type: "array", items: { type: "array" } },
+              yKeys: { type: "array", items: { type: "array" } }
+            }
+          },
           entities: {
             type: "array",
             items: {
