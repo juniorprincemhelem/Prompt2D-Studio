@@ -69,6 +69,7 @@ const POSE={ // angles from straight down, + = forward
  bow:{lean:28,head:15,a1:30,b1:10,a2:40,b2:10,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
  reach:{lean:8,head:0,a1:85,b1:5,a2:10,b2:8,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
  sit:{lean:2,head:0,a1:12,b1:12,a2:-12,b2:12,hip:-58,l1:72,l1b:-72,l2:72,l2b:-72},
+ drink:{lean:0,head:0,a1:150,b1:0,a2:-8,b2:12,hip:-86,l1:-7,l1b:-8,l2:7,l2b:8},
  kneel:{lean:3,head:0,a1:10,b1:12,a2:-10,b2:12,hip:-62,l1:18,l1b:92,l2:-18,l2b:-92},
  lieDown:{lean:88,head:0,a1:80,b1:5,a2:80,b2:5,hip:-36,l1:90,l1b:0,l2:90,l2b:0}};
 function charAt(chars,t){
@@ -213,6 +214,12 @@ function drawAnimal(e,t,baseY,scale){
     g.fillStyle=fur;g.beginPath();g.ellipse(60,headY-2,17,11,Math.sin(t*3)*.08,0,7);g.fill();
     g.fillStyle="#171923";g.beginPath();g.arc(68,headY-6,2.2,0,7);g.fill();
     if(moving&&Math.sin(t*3)>.65){g.strokeStyle="#c85b62";g.lineWidth=2;g.beginPath();g.moveTo(75,headY);g.lineTo(84,headY+2);g.lineTo(89,headY-2);g.moveTo(84,headY+2);g.lineTo(89,headY+6);g.stroke()}
+  }else if(pose==="sit"){
+    // Seated quadruped/cat with upright chest and grounded front paws.
+    g.save();g.translate(0,-3);g.beginPath();g.ellipse(-1,-29,28,25,-.12,0,7);g.fill();g.beginPath();g.arc(27,-57,16,0,7);g.fill();
+    if(kind==="cat"){g.beginPath();g.moveTo(17,-67);g.lineTo(19,-86);g.lineTo(30,-70);g.moveTo(34,-70);g.lineTo(46,-85);g.lineTo(46,-64);g.fill()}
+    g.strokeStyle=fur;g.lineWidth=9;g.lineCap="round";g.beginPath();g.moveTo(-17,-15);g.quadraticCurveTo(-37,-3,-25,0);g.moveTo(5,-17);g.lineTo(9,-1);g.moveTo(25,-24);g.lineTo(27,-1);g.stroke();g.strokeStyle=fur;g.lineWidth=7;g.beginPath();g.moveTo(-22,-35);g.quadraticCurveTo(-47,-45,-53,-62);g.stroke();
+    g.fillStyle="#171923";g.beginPath();g.arc(32,-61,2.5,0,7);g.fill();if(kind==="cat"){g.strokeStyle="#33251e";g.lineWidth=1.4;g.beginPath();g.moveTo(40,-50);g.lineTo(57,-53);g.moveTo(40,-48);g.lineTo(57,-45);g.stroke()}g.restore();
   }else{
     // Four independently phased legs: alternating front/rear steps with visible paws.
     const bodyBob=(pose==="run"?Math.abs(Math.sin(phase*2))*5:Math.sin(phase*2)*2)*gait;
@@ -279,6 +286,10 @@ function drawObject(e,t,baseY,scale,actor){
     g.fillStyle="#d8b56c";g.beginPath();g.arc(slide,-57,3,0,7);g.fill();
     g.fillStyle=c;g.fillRect(-42,-38,84,38);g.strokeRect(-42,-38,84,38);
     g.fillStyle="#d8b56c";g.beginPath();g.arc(0,-20,3,0,7);g.fill();
+  }else if(kind==="refrigerator"||kind==="fridge"){
+    g.fillStyle="#aeb9c4";g.fillRect(-53,-166,106,166);g.strokeStyle="#303b49";g.lineWidth=4;g.strokeRect(-53,-166,106,166);g.fillStyle="#e1e7eb";g.fillRect(-45,-158,90,150);g.strokeStyle="#7f8d9b";g.lineWidth=3;for(const sy of [-112,-72,-32]){g.beginPath();g.moveTo(-42,sy);g.lineTo(42,sy);g.stroke()}
+    const open=clamp(q.open||0,0,1);g.save();g.translate(-53,-166);g.rotate(-open*1.12);g.fillStyle="#cbd4dc";g.fillRect(0,0,106,166);g.strokeStyle="#536170";g.strokeRect(0,0,106,166);g.fillStyle="#8796a5";g.fillRect(13,12,80,62);g.fillRect(13,82,80,70);g.fillStyle="#596979";g.fillRect(84,26,5,34);g.fillRect(84,101,5,36);g.restore();
+  }else if(kind==="bottle"||kind==="water_bottle"){g.fillStyle="#8fd6ef";g.strokeStyle="#315c72";g.lineWidth=3;g.beginPath();g.roundRect(-10,-43,20,43,6);g.fill();g.stroke();g.fillStyle="#b8edfa";g.fillRect(-6,-51,12,9);g.fillStyle="#e8f8fc";g.fillRect(-5,-38,4,29);g.fillStyle="#3d9ac2";g.fillRect(-8,-53,16,5);
   }else if(kind==="box"){
     g.fillStyle=c;g.fillRect(-30,-43,60,43);g.strokeRect(-30,-43,60,43);
     const lid=clamp(q.lid||0,0,1);
@@ -429,7 +440,7 @@ function render(t){
     if(activeInteraction){
       const {e,q}=activeInteraction,kind=(e.kind||"").toLowerCase();
       const tx=q.x*W,ty=baseY+(q.y-.9)*220*sc;
-      interactionTarget=kind==="door"?{x:tx+20*sc,y:ty-50*sc}:kind==="drawer"||kind==="drawer_unit"?{x:tx,y:ty-57*sc}:kind==="cabinet"||kind==="cupboard"?{x:tx-9*sc,y:ty-45*sc}:{x:tx,y:ty-25*sc};
+      interactionTarget=kind==="door"?{x:tx+20*sc,y:ty-50*sc}:kind==="refrigerator"||kind==="fridge"?{x:tx+42*sc,y:ty-94*sc}:kind==="drawer"||kind==="drawer_unit"?{x:tx,y:ty-57*sc}:kind==="cabinet"||kind==="cupboard"?{x:tx-9*sc,y:ty-45*sc}:{x:tx,y:ty-25*sc};
       const shoulderX=Math.sin(pp.lean*D)*48,shoulderY=(pp.hip??-86)-Math.cos(pp.lean*D)*48;
       const dx=(interactionTarget.x-c.x*W)/(facing*sc)-shoulderX,dy=(interactionTarget.y-baseY)/sc-shoulderY;
       pp.a1=clamp(Math.atan2(dx,dy)/D,-95,95);pp.b1=0;
