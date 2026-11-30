@@ -24,7 +24,7 @@ Rules:
 - counter must be an object with name and keys.
 - sky values: 0 means sunset/daylight; 1 means night.
 - Character x values: 0 to 1. Changing x animates walking.
-- Allowed poses: stand, cross, armUp, bow, reach.
+- Allowed poses: stand, cross, armUp, bow, reach, sit, kneel, lieDown. Use sit only when the character is visibly seated; use kneel for a clear kneeling action; use lieDown for a horizontal resting pose.
 - Include enough keyframes to show the requested action.
 - Make panels different perspectives of the same event.
 - Keep labels and captions short, uppercase, and readable.
@@ -65,7 +65,7 @@ const TIMELINE_SCHEMA = {
               properties: {
                 t: { type: "number" },
                 x: { type: "number" },
-                pose: { type: "string", enum: ["stand", "cross", "armUp", "bow", "reach"] }
+                pose: { type: "string", enum: ["stand", "cross", "armUp", "bow", "reach", "sit", "kneel", "lieDown"] }
               },
               required: ["t", "x", "pose"]
             }
