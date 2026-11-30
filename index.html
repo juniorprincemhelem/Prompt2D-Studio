@@ -171,14 +171,27 @@ function drawAnimal(e,t,baseY,scale){
   }
   g.restore();
 }
-function drawObject(e,t,baseY,scale){
+function drawObject(e,t,baseY,scale,actor){
   const q=entityAt(e,t),kind=(e.kind||e.typeName||"box").toLowerCase(),sc=(e.scale||1)*scale;
-  const x=q.x*W,y=baseY+(q.y-.9)*220*scale;
+  let px=q.x,py=q.y;
+  if(e.attachedToCharacter&&actor&&t>=(e.attachAt??0)&&t<(e.releaseAt??Infinity)){
+    const facing=actor.dx<0?-1:1;
+    px=actor.x+facing*.065;py=(actor.p.hip<-70?.76:.83);
+  }else if(e.releaseAt!==undefined&&t>=e.releaseAt&&e.releaseX!==undefined){
+    const fromX=actor?actor.x+(actor.dx<0?-.065:.065):q.x;
+    const u=clamp((t-e.releaseAt)/.35,0,1);
+    px=fromX+(e.releaseX-fromX)*ease(u);
+    py=(e.releaseY??q.y);
+  }
+  const x=px*W,y=baseY+(py-.9)*220*scale;
   g.save();g.translate(x,y);g.rotate((q.angle||0)*D);g.scale(sc,sc);
   const c=e.color||"#80614b";g.fillStyle=c;g.strokeStyle="#241d1b";g.lineWidth=4;
   if(kind==="sofa"||kind==="couch"){
     g.fillRect(-62,-55,124,43);g.fillRect(-68,-25,136,25);g.fillRect(-75,-48,17,45);g.fillRect(58,-48,17,45);
     g.fillStyle="#b58a68";g.fillRect(-56,-50,112,18);g.fillRect(-58,-20,116,13);
+  }else if(kind==="door"){
+    g.fillStyle="#67432f";g.fillRect(-32,-100,64,100);g.strokeRect(-32,-100,64,100);
+    g.fillStyle="#d8b56c";g.beginPath();g.arc(20,-50,4,0,7);g.fill();
   }else if(kind==="clock"){
     g.fillStyle="#d9c7a2";g.beginPath();g.arc(0,-38,30,0,7);g.fill();g.stroke();
     g.strokeStyle="#30251e";g.lineWidth=3;g.beginPath();g.moveTo(0,-38);g.lineTo(0,-58);g.moveTo(0,-38);g.lineTo(15,-30);g.stroke();
@@ -315,7 +328,7 @@ function render(t){
     (p.entities||[]).forEach(e=>{
       if(e.type==="animal"||e.type==="creature")drawAnimal(e,t,y0+ph*.9,sc);
       else if(e.type==="vehicle")drawVehicle(e,t,y0+ph*.9,sc);
-      else if(e.type==="object")drawObject(e,t,y0+ph*.9,sc);
+      else if(e.type==="object")drawObject(e,t,y0+ph*.9,sc,c);
       else if(e.type==="environment")drawEnvironment(e,t,y0,ph,sc);
     });
     // label
