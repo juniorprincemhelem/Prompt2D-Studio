@@ -181,6 +181,49 @@ function drawObject(e,t,baseY,scale){
   g.restore();
 }
 
+function drawVehicle(e,t,baseY,scale){
+  const q=entityAt(e,t),kind=(e.kind||"car").toLowerCase(),sc=(e.scale||1)*scale;
+  g.save();g.translate(q.x*W,baseY+(q.y-.9)*220*scale);g.rotate((q.angle||0)*D);g.scale(sc,sc);
+  const c=e.color||"#477da8";g.fillStyle=c;g.strokeStyle="#17202b";g.lineWidth=4;
+  if(kind==="airplane"||kind==="plane"){
+    g.beginPath();g.moveTo(-55,-25);g.lineTo(42,-25);g.lineTo(58,-18);g.lineTo(42,-11);g.lineTo(-55,-11);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(-8,-20);g.lineTo(13,-53);g.lineTo(25,-53);g.lineTo(17,-20);g.lineTo(13,-12);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(-43,-19);g.lineTo(-55,-39);g.lineTo(-45,-39);g.lineTo(-24,-19);g.closePath();g.fill();g.stroke();
+  }else if(kind==="boat"){
+    g.beginPath();g.moveTo(-58,-22);g.lineTo(58,-22);g.lineTo(39,0);g.lineTo(-38,0);g.closePath();g.fill();g.stroke();
+    g.fillStyle="#e9e4d6";g.fillRect(-8,-62,5,40);g.beginPath();g.moveTo(-3,-59);g.lineTo(33,-29);g.lineTo(-3,-29);g.fill();
+  }else if(kind==="bicycle"||kind==="bike"){
+    g.strokeStyle=c;g.lineWidth=6;g.beginPath();g.arc(-28,-17,20,0,7);g.arc(30,-17,20,0,7);g.stroke();
+    g.beginPath();g.moveTo(-28,-17);g.lineTo(-8,-49);g.lineTo(5,-17);g.lineTo(-28,-17);g.lineTo(30,-17);g.lineTo(5,-17);g.lineTo(22,-48);g.stroke();
+    g.beginPath();g.moveTo(-18,-53);g.lineTo(-2,-53);g.moveTo(18,-48);g.lineTo(32,-48);g.stroke();
+  }else{
+    g.beginPath();g.moveTo(-58,-16);g.lineTo(-43,-42);g.lineTo(25,-42);g.lineTo(51,-18);g.lineTo(57,-4);g.lineTo(-58,-4);g.closePath();g.fill();g.stroke();
+    g.fillStyle="#a9d0e7";g.beginPath();g.moveTo(-34,-37);g.lineTo(-7,-37);g.lineTo(-7,-20);g.lineTo(-46,-20);g.closePath();g.fill();
+    g.beginPath();g.moveTo(0,-37);g.lineTo(22,-37);g.lineTo(41,-20);g.lineTo(0,-20);g.closePath();g.fill();
+    g.fillStyle="#171923";for(const wx of [-34,34]){g.beginPath();g.arc(wx,-3,12,0,7);g.fill();g.fillStyle="#aeb6c4";g.beginPath();g.arc(wx,-3,5,0,7);g.fill();g.fillStyle="#171923"}
+  }
+  g.restore();
+}
+function drawEnvironment(e,t,y0,ph,scale){
+  const q=entityAt(e,t),kind=(e.kind||"rain").toLowerCase(),x=q.x*W,y=y0+q.y*ph;
+  g.save();
+  if(kind==="rain"){
+    g.strokeStyle="rgba(175,204,255,.58)";g.lineWidth=2;
+    for(let i=0;i<65;i++){const rx=((i*137+t*260)%W),ry=y0+((i*79+t*390)%ph);g.beginPath();g.moveTo(rx,ry);g.lineTo(rx-8,ry+17);g.stroke()}
+  }else if(kind==="fire"){
+    const size=(e.scale||1)*scale, flick=Math.sin(t*14)*5;
+    g.translate(x,y);g.scale(size,size);
+    g.globalCompositeOperation="lighter";
+    let glow=g.createRadialGradient(0,-18,3,0,-18,72);glow.addColorStop(0,"rgba(255,175,55,.5)");glow.addColorStop(1,"rgba(255,70,10,0)");g.fillStyle=glow;g.beginPath();g.arc(0,-18,72,0,7);g.fill();
+    g.fillStyle="#f05b20";g.beginPath();g.moveTo(-25,0);g.quadraticCurveTo(-38,-38+flick,-8,-76);g.quadraticCurveTo(-3,-40,8,-57);g.quadraticCurveTo(37,-28,25,0);g.closePath();g.fill();
+    g.fillStyle="#ffd36a";g.beginPath();g.moveTo(-12,0);g.quadraticCurveTo(-18,-27,2,-48);g.quadraticCurveTo(5,-22,15,0);g.closePath();g.fill();
+  }else if(kind==="smoke"){
+    g.globalAlpha=.28;g.fillStyle="#c6cbd4";
+    for(let i=0;i<9;i++){const rise=(t*24+i*23)%130;g.beginPath();g.arc(x+Math.sin(t+i)*12,y-rise,10+rise*.12,0,7);g.fill()}
+  }
+  g.restore();
+}
+
 /* ---------- drawing: room ---------- */
 function room(y0,h,sky,sc){
   g.save();g.beginPath();g.rect(0,y0,W,h);g.clip();
@@ -250,7 +293,9 @@ function render(t){
     // Render non-human entities in the same panel timeline.
     (p.entities||[]).forEach(e=>{
       if(e.type==="animal"||e.type==="creature")drawAnimal(e,t,y0+ph*.9,sc);
-      else if(e.type==="object"||e.type==="vehicle")drawObject(e,t,y0+ph*.9,sc);
+      else if(e.type==="vehicle")drawVehicle(e,t,y0+ph*.9,sc);
+      else if(e.type==="object")drawObject(e,t,y0+ph*.9,sc);
+      else if(e.type==="environment")drawEnvironment(e,t,y0,ph,sc);
     });
     // label
     let lab='';(p.labels||[]).forEach(l=>{if(t>=l[0])lab=l[1]});
