@@ -131,7 +131,7 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error.",
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle.",
   "entityTypes": {
     "human": {
       "rigs": [
@@ -277,7 +277,8 @@
     "jump": {
       "compatibleWith": [
         "human",
-        "animal",
+        "quadruped",
+        "bird",
         "creature"
       ]
     },
