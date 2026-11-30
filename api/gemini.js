@@ -230,7 +230,6 @@ function validateTimelineStructure(timeline) {
       errors.push(prefix + " is missing required labels, counter keys or sky keyframes.");
     }
     checkTimes(panel.chars, item => item && item.t, prefix + " character");
-    checkTimes(panel.entities, item => item && item.t, prefix + " entity");
     (panel.entities || []).forEach((entity, entityIndex) => {
       checkTimes(entity && entity.keys, item => item && item.t, prefix + " entity " + (entity && entity.id || entityIndex + 1));
     });
