@@ -149,6 +149,7 @@ function validateInteractions(timeline) {
     drawer: ["slide"], drawer_unit: ["slide"], box: ["lid"]
   };
   const duration = Number(timeline.duration) || 13;
+  const panelDuration = duration / Math.max(1, (timeline.panels || []).length);
   (timeline.panels || []).forEach((panel, panelIndex) => {
     (panel.entities || []).forEach((entity, entityIndex) => {
       if (!entity.interaction) return;
@@ -156,7 +157,7 @@ function validateInteractions(timeline) {
       if (entity.type !== "object") errors.push(label + ": interactions can only target object entities.");
       if (!actions.has(entity.interaction)) errors.push(label + ": unsupported interaction action.");
       const start = Number(entity.interactionStart), end = Number(entity.interactionEnd);
-      if (!hasFiniteNumber(entity.interactionStart) || !hasFiniteNumber(entity.interactionEnd) || start < 0 || end <= start || end > duration) {
+      if (!hasFiniteNumber(entity.interactionStart) || !hasFiniteNumber(entity.interactionEnd) || start < 0 || end <= start || end > panelDuration) {
         errors.push(label + ": interactionStart and interactionEnd must form a valid time interval within the story.");
       }
       if (["place", "pickup"].includes(entity.interaction)) {
@@ -184,6 +185,60 @@ function validateInteractions(timeline) {
           entity.interactionEnd - entity.interactionStart > 4) {
         errors.push(label + ": keep a single reach interaction to 4 seconds or less; split longer actions into separate interactions.");
       }
+    });
+  });
+  return errors;
+}
+
+
+function validateTimelineStructure(timeline) {
+  const errors = [];
+  const finite = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+  const duration = Number(timeline.duration);
+  const panels = Array.isArray(timeline.panels) ? timeline.panels : [];
+  if (!finite(timeline.duration) || duration < 10 || duration > 20) {
+    errors.push("Story duration must be a finite number between 10 and 20 seconds.");
+  }
+  if (panels.length < 1 || panels.length > 3) {
+    errors.push("A timeline must contain between 1 and 3 chronological panels.");
+    return errors;
+  }
+  const panelDuration = duration / panels.length;
+  const checkTimes = (items, getTime, label) => {
+    if (!Array.isArray(items)) return;
+    let previous = -Infinity;
+    items.forEach((item, index) => {
+      const time = getTime(item);
+      if (!finite(time)) {
+        errors.push(label + " keyframe " + (index + 1) + " has a missing or non-numeric time.");
+        return;
+      }
+      const numericTime = Number(time);
+      if (numericTime < 0 || numericTime > panelDuration) {
+        errors.push(label + " keyframe " + (index + 1) + " is outside its panel-local scene duration (0-" + panelDuration.toFixed(2) + "s).");
+      }
+      if (numericTime < previous) {
+        errors.push(label + " keyframes must be ordered by increasing panel-local time.");
+      }
+      previous = numericTime;
+    });
+  };
+  panels.forEach((panel, index) => {
+    const prefix = "Panel " + (index + 1);
+    if (!Array.isArray(panel.chars) || !panel.chars.length) errors.push(prefix + " must include at least one character keyframe.");
+    if (!Array.isArray(panel.labels) || !panel.counter || !Array.isArray(panel.counter.keys) || !Array.isArray(panel.sky)) {
+      errors.push(prefix + " is missing required labels, counter keys or sky keyframes.");
+    }
+    checkTimes(panel.chars, item => item && item.t, prefix + " character");
+    checkTimes(panel.entities, item => item && item.t, prefix + " entity");
+    (panel.entities || []).forEach((entity, entityIndex) => {
+      checkTimes(entity && entity.keys, item => item && item.t, prefix + " entity " + (entity && entity.id || entityIndex + 1));
+    });
+    checkTimes(panel.labels, item => Array.isArray(item) ? item[0] : null, prefix + " label");
+    checkTimes(panel.counter && panel.counter.keys, item => Array.isArray(item) ? item[0] : null, prefix + " counter");
+    checkTimes(panel.sky, item => Array.isArray(item) ? item[0] : null, prefix + " sky");
+    ["zoomKeys", "xKeys", "yKeys"].forEach(field => {
+      checkTimes(panel.camera && panel.camera[field], item => Array.isArray(item) ? item[0] : null, prefix + " camera " + field);
     });
   });
   return errors;
@@ -255,12 +310,12 @@ async function requestModel(model, prompt, key, repairContext = null) {
     throw error;
   }
 
-  const interactionErrors = validateInteractions(timeline);
-  if (interactionErrors.length) {
+  const validationErrors = validateTimelineStructure(timeline).concat(validateInteractions(timeline));
+  if (validationErrors.length) {
     if (!repairContext) {
-      return requestModel(model, prompt, key, { timeline, errors: interactionErrors });
+      return requestModel(model, prompt, key, { timeline, errors: validationErrors });
     }
-    const error = new Error("The generated interaction could not be animated after one repair attempt: " + interactionErrors.join(" "));
+    const error = new Error("The generated timeline failed validation after one repair attempt: " + validationErrors.join(" "));
     error.temporary = false;
     throw error;
   }
@@ -311,3 +366,4 @@ module.exports = async (req, res) => {
 };
 
 module.exports.validateInteractions = validateInteractions;
+module.exports.validateTimelineStructure = validateTimelineStructure;
