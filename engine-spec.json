@@ -120,5 +120,16 @@
     "requireOrderedKeyframes": true,
     "repairAttempts": 1,
     "neverSilentlySkipActions": true
-  }
+  },
+  "characterPoses": [
+    "stand",
+    "cross",
+    "armUp",
+    "bow",
+    "reach",
+    "sit",
+    "kneel",
+    "lieDown"
+  ],
+  "notes": "Character pose names are renderer-supported presets. Actions that require movement across the room or contact with props must use the action timeline once implemented; do not treat a pose change as a substitute for prop interaction."
 }
