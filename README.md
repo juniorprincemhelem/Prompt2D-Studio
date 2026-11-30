@@ -34,3 +34,8 @@ The frontend can be previewed by serving the repository root with a local static
 ## Current limitations
 
 This is an early proof of concept. Gemini currently creates a structured scene using a small library of vector shapes and motion types. It does not yet generate detailed custom character illustrations, complex multi-shot stories, voice, or MP4 exports. Those are planned improvements.
+
+
+## Development handoff
+
+See [PROJECT_STATE.md](./PROJECT_STATE.md) for the canonical project vision, implemented features, architecture, known limitations, testing status, latest handoff point, and rules for future development sessions. Read and update it after every feature or meaningful test.
