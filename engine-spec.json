@@ -142,7 +142,7 @@
     "kneel",
     "lieDown"
   ],
-  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays.",
+  "notes": "General-purpose 2D animation system. Do not assume all subjects are stick figures or humans. Choose a rig and compatible behaviors based on entity type. Every generated entity/behavior must be rendered visibly or rejected with a clear validation error. Animal locomotion is species-specific: quadruped gait, bird wing flap, fish tail propulsion, insect wing/leg motion, and snake body undulation must not be replaced by a humanoid walk cycle. Props can be animated independently, attached to a character during a pickup/hold interval, and released at a specified landing point. Door rotation and seating are timeline-driven. The UI supports both portrait 9:16 and landscape 16:9 canvas dimensions. Each panel may animate camera zoom and pan using timed key arrays. Humanoid locomotion now uses a phase-based gait with alternating arm and leg motion and a subtle body bounce. This is an improved stylized cycle, not a full skeletal rig or physics simulation.",
   "entityTypes": {
     "human": {
       "rigs": [
@@ -409,5 +409,26 @@
       "height": 720,
       "ratio": "16:9"
     }
+  },
+  "animationQuality": {
+    "humanoidLocomotion": {
+      "features": [
+        "phase-based alternating leg swing",
+        "counter-swinging arms",
+        "body bounce while moving",
+        "subtle hand and foot details"
+      ],
+      "note": "Movement is driven by character keyframe position changes; stationary poses retain the pose-specific limb angles."
+    },
+    "transitions": {
+      "interpolate": "eased keyframe interpolation",
+      "camera": "per-panel zoom and pan keyframes"
+    },
+    "futureWork": [
+      "independent facial expressions",
+      "hand-to-prop contact solving",
+      "foot planting and ground collision",
+      "secondary motion for clothing and hair"
+    ]
   }
 }
