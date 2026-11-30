@@ -24,6 +24,7 @@ Rules:
 - counter must be an object with name and keys.
 - sky values: 0 means sunset/daylight; 1 means night.
 - Character x values: 0 to 1. Changing x animates walking.
+- Optional expression on each character keyframe: neutral, happy, sad, angry, surprised, sleepy, scared. Expression switches at the keyframe boundary and changes eyes, brows, and mouth.
 - Allowed poses: stand, cross, armUp, bow, reach, sit, kneel, lieDown. Use sit only when the character is visibly seated; use kneel for a clear kneeling action; use lieDown for a horizontal resting pose.
 - Include enough keyframes to show the requested action.
 - Make panels different perspectives of the same event.
@@ -112,7 +113,8 @@ const TIMELINE_SCHEMA = {
               properties: {
                 t: { type: "number" },
                 x: { type: "number" },
-                pose: { type: "string", enum: ["stand", "cross", "armUp", "bow", "reach", "sit", "kneel", "lieDown"] }
+                pose: { type: "string", enum: ["stand", "cross", "armUp", "bow", "reach", "sit", "kneel", "lieDown"] },
+                expression: { type: "string", enum: ["neutral", "happy", "sad", "angry", "surprised", "sleepy", "scared"] }
               },
               required: ["t", "x", "pose"]
             }
