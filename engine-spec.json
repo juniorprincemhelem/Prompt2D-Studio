@@ -85,6 +85,8 @@
   },
   "props": [
     "door",
+    "refrigerator",
+    "bottle",
     "sofa",
     "chair",
     "table",
@@ -138,6 +140,7 @@
     "armUp",
     "bow",
     "reach",
+    "drink",
     "sit",
     "kneel",
     "lieDown"
@@ -413,6 +416,8 @@
     },
     "articulatedObjects": {
       "door": "Hinged at left edge; angle keyframes control swing in degrees.",
+      "refrigerator": "Full-height refrigerator with shelves and a hinged front door; open keyframes animate from 0 closed to 1 open.",
+      "bottle": "Handheld bottle prop that can follow the character's hand.",
       "cabinet": "open keyframes control the hinged cabinet door from 0 closed to 1 open.",
       "drawer": "slide keyframes control drawer extension from 0 closed to 1 extended.",
       "box": "lid keyframes control lid rotation from 0 closed to 1 open.",
