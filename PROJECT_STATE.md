@@ -2,11 +2,11 @@
 
 > This is the canonical handoff document for future development sessions. Read this file before changing code, then update it after every completed feature, bug fix, or meaningful test. Do not rely on chat summaries as the source of truth.
 
-**Last updated:** 2026-11-30 (recording and sequential-scene fixes)  
+**Last updated:** 2026-11-30 (refrigerator, bottle, drink pose and seated cat implementation)  
 **Repository:** https://github.com/juniorprincemhelem/Prompt2D-Studio  
 **Production app:** https://prompt2d-studio.vercel.app  
 **Current branch:** main  
-**Latest application-code commit:** `a42d90c25f8e3312795b202ea19acacc72ee1059`  
+**Latest application-code commits:** `be714dd89d46debe46adb764bbcfd95f1367f7f6` (renderer), `a3899683fcad2ca1f795a2f02aa5d68775799110` (Gemini), `b1dcd02153f929c1c037af3ee920c9e75fe0cb6b` (engine spec)  
 **Handoff documentation commits:** `4775b76f2c2e6fd0391e14c9582c3b815d660896` (PROJECT_STATE), `aa0afd843761e7060477fa0e9251c19cfb63e67a` (README link), `816ebaff9bb0e88601977f8e2308d18ade0c2c16` (AGENTS instructions)  
 **Latest known production deployment:** New deployment for commit `a42d90c25f8e3312795b202ea19acacc72ee1059` pending verification; do not claim READY until Vercel confirms.
 
@@ -62,6 +62,10 @@ The user wants the assistant to implement changes directly in this GitHub reposi
 - Species-specific motion guidance in the Gemini prompt/specification. These remain stylized procedural rigs.
 
 ### Props and interactions
+- Refrigerator prop renderer (`refrigerator`/`fridge`) with full-height body, shelves and hinged door controlled by `open` keyframes.
+- Bottle/water-bottle prop renderer for handheld water bottles.
+- Humanoid `drink` pose added to the allowed pose schema; it raises the front arm for a drinking action.
+- Quadruped/cat `sit` pose now has a distinct seated drawing rather than reusing the standing quadruped gait.
 - Object x/y/angle keyframe animation.
 - Hand attachment using `attachedToCharacter:true`, `attachHand:"front"|"back"`, `attachAt`, and release fields `releaseAt`, `releaseX`, `releaseY`.
 - Articulated doors, cabinet/cupboard doors, drawers/drawer units and box lids:
@@ -148,6 +152,7 @@ Record actual results, device/browser, errors and fixes here. Do not claim a fea
 - Hand contact, grip and interaction target positions are approximate.
 - Push/pull body mechanics were identified as the next animation improvement, but have **not yet been completed**.
 - Need broader end-to-end testing of Gemini generation, timeline rendering, both aspect ratios and video recording.
+- Refrigerator/bottle/drink renderer changes are implemented but have not yet been verified in a generated story or on the user's phone.
 - README still contains outdated early-prototype descriptions and should be refreshed when practical.
 
 ## 8. Exact next step
