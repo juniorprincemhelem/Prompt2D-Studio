@@ -459,6 +459,12 @@ function render(t){
     let interactionTarget=null;
     if(activeInteraction){
       const {e,q}=activeInteraction,kind=(e.kind||"").toLowerCase();
+      // Braced torso mechanics make generic push/pull interactions read as physical effort.
+      if(e.interaction==="push"||e.interaction==="pull"){
+        const effort=e.interaction==="push"?11:-10;
+        pp.lean+=effort;
+        pp.head-=effort*.35;
+      }
       const tx=q.x*W,ty=baseY+(q.y-.9)*220*sc;
       interactionTarget=kind==="door"?{x:tx+20*sc,y:ty-50*sc}:kind==="refrigerator"||kind==="fridge"?{x:tx+42*sc,y:ty-94*sc}:kind==="drawer"||kind==="drawer_unit"?{x:tx,y:ty-57*sc}:kind==="cabinet"||kind==="cupboard"?{x:tx-9*sc,y:ty-45*sc}:{x:tx,y:ty-25*sc};
       const shoulderX=Math.sin(pp.lean*D)*48,shoulderY=(pp.hip??-86)-Math.cos(pp.lean*D)*48;
