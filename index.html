@@ -7,7 +7,7 @@
 :root{color-scheme:dark;--bg:#0b0d12;--fg:#e8eaf0;--mut:#8a90a0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
-canvas{max-width:100%;max-height:66vh;aspect-ratio:9/16;background:#000;border-radius:8px}
+canvas{max-width:100%;max-height:66vh;background:#000;border-radius:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:720px}
 button{background:#1d2230;color:var(--fg);border:1px solid #333a4d;border-radius:8px;padding:10px 14px;font:inherit}
 button.p{background:#3b6cff;border-color:#3b6cff}
@@ -17,6 +17,7 @@ textarea{height:170px}
 #st{color:var(--mut);font-size:13px;width:100%;max-width:720px}
 </style></head><body>
 <canvas id="cv"></canvas>
+<div class="row"><label for="aspect">Format</label><select id="aspect" style="width:auto;background:#12151d;color:#e8eaf0;padding:9px;border-radius:8px"><option value="9:16">Portrait 9:16</option><option value="16:9">Landscape 16:9</option></select></div>
 <div class="row">
   <button class="p" id="play">Play</button>
   <button class="r" id="rec">Record video</button>
@@ -25,8 +26,10 @@ textarea{height:170px}
 <div class="row"><input id="prompt" placeholder="Describe a story, e.g. three friends hear the same alarm"><button id="gen">Generate with Gemini</button></div>
 <div class="row"><textarea id="json" spellcheck="false"></textarea><button id="apply">Apply JSON</button></div>
 <script>
-const W=720,H=1280,D=Math.PI/180,PX='"Press Start 2P",monospace';
-const cv=document.getElementById('cv'),g=cv.getContext('2d');cv.width=W;cv.height=H;
+let W=720,H=1280;const D=Math.PI/180,PX='"Press Start 2P",monospace';
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+function setAspect(v){W=v==='16:9'?1280:720;H=v==='16:9'?720:1280;cv.width=W;cv.height=H;cv.style.aspectRatio=W+'/'+H;render(0)}
+$('aspect').value='9:16';$('aspect').onchange=()=>setAspect($('aspect').value);
 const $=id=>document.getElementById(id),say=s=>$('st').textContent=s;
 
 /* ---------- sample timeline (JSON) ---------- */
@@ -315,13 +318,16 @@ function render(t){
     const n=Math.floor((t-TL.outro.t)*22);
     g.fillStyle='#fff';g.font=`20px ${PX}`;g.fillText(TL.outro.text.slice(0,n),W/2,134,680);
   }
-  const P=TL.panels,n=P.length,ph=Math.floor((960-(n-1)*4)/n),sc=Math.min(1.7,ph/320);
+  const P=TL.panels,n=P.length,landscape=W>H;
+  const top=landscape?90:200,usable=landscape?H-160:960,ph=Math.floor((usable-(n-1)*4)/n),sc=Math.min(1.7,ph/320);
   P.forEach((p,i)=>{
-    const y0=200+i*(ph+4),sky=clamp(val(p.sky,t,true),0,1);
+    const y0=top+i*(ph+4),sky=clamp(val(p.sky,t,true),0,1);
     room(y0,ph,sky,sc);
     const c=charAt(p.chars,t),spd=Math.abs(c.dx),mv=clamp(spd*8,0,1);
     if(mv>.05)dirs[i]=c.dx<0?-1:1;
-    // idle breathing
+    const cam=p.camera||{},zoom=cam.zoomKeys?val(cam.zoomKeys,t,true):(cam.zoom||1);
+    const panX=cam.xKeys?val(cam.xKeys,t,true):(cam.x||0),panY=cam.yKeys?val(cam.yKeys,t,true):(cam.y||0);
+    g.save();g.translate(W/2+panX*W,y0+ph*.55+panY*ph);g.scale(clamp(zoom,.5,3),clamp(zoom,.5,3));g.translate(-W/2,-(y0+ph*.55));
     const br=Math.sin(t*2.2+i)*1.2,pp={...c.p,lean:c.p.lean+br*.6};
     person(c.x*W,y0+ph*.9,pp,mv,c.x*W/26,dirs[i]||1,sc);
     // Render non-human entities in the same panel timeline.
@@ -331,6 +337,7 @@ function render(t){
       else if(e.type==="object")drawObject(e,t,y0+ph*.9,sc,c);
       else if(e.type==="environment")drawEnvironment(e,t,y0,ph,sc);
     });
+    g.restore();
     // label
     let lab='';(p.labels||[]).forEach(l=>{if(t>=l[0])lab=l[1]});
     if(lab)pill(W/2-125,y0+14,250,38,lab,`13px ${PX}`,'#fff',0);
@@ -347,7 +354,7 @@ function render(t){
   // grain
   g.save();g.globalAlpha=.07;g.globalCompositeOperation='overlay';g.translate(Math.random()*128|0,Math.random()*128|0);
   g.fillStyle=pat;g.fillRect(-128,-128,W+256,H+256);g.restore();
-  g.fillStyle='rgba(255,255,255,.25)';g.font=`8px ${PX}`;g.textAlign='center';g.fillText('STORY ENGINE',W/2,1236);
+  g.fillStyle='rgba(255,255,255,.25)';g.font=`8px ${PX}`;g.textAlign='center';g.fillText('PROMPT2D STUDIO',W/2,H-22);
 }
 
 /* ---------- playback + recording ---------- */
